@@ -1,1 +1,4 @@
 out/
+# rebuilt by tools/score.mjs and tools/mix.py
+public/audio/score.wav
+public/audio/mix.wav

@@ -1,6 +1,6 @@
 /** One place for every cue, in seconds. The voice (cues.json) is the clock; pictures answer it. */
 export const FPS = 30;
-export const DURATION = 20;
+export const DURATION = 136;
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 /** Smootherstep window: every camera and particle move shares this ease. */
 export const span = (t: number, a: number, b: number) => {
@@ -18,5 +18,15 @@ export const CUE = {
   home: [12.3, 13.55],
   line: [14.74, 16.4],
   doors: [16.74, 18.1],
-  out: [19.45, 19.98],
+  lineS: [21.5, 23.0],
+  doorsS: [23.37, 24.7],
+  /** The map leaves the stage, and comes back for the close. */
+  stage: [35.0, 36.3],
+  back: [119.9, 121.3],
+  /** The city lifts off the ground and becomes the orb again. */
+  gather: [123.6, 126.2],
+  out: [134.5, 135.8],
 } as const;
+
+/** The photo ring turns one print at a time. */
+export const RING_STEPS = [27.75, 28.85, 29.95, 31.05, 32.15, 33.2, 34.15];

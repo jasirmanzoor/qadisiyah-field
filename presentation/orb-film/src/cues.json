@@ -1,22 +1,330 @@
 [
  {
+  "id": "B1",
   "t": 1.0,
-  "dur": 3.829,
-  "text": "Riyadh's independent car market trades billions of riyals a year."
+  "dur": 3.83,
+  "text": "Riyadh's independent car market trades billions of riyals a year.",
+  "pauses": [
+   [
+    2.7,
+    2.99
+   ],
+   [
+    3.3,
+    3.4
+   ]
+  ]
  },
  {
+  "id": "B1",
   "t": 5.45,
-  "dur": 2.071,
-  "text": "Until now, no one had counted it."
+  "dur": 2.07,
+  "text": "Until now, no one had counted it.",
+  "pauses": [
+   [
+    6.16,
+    6.35
+   ]
+  ]
  },
  {
+  "id": "B2a",
   "t": 8.35,
-  "dur": 3.154,
-  "text": "So we walked it. Door to door, by day and after dark."
+  "dur": 3.15,
+  "text": "So we walked it. Door to door, by day and after dark.",
+  "pauses": [
+   [
+    9.02,
+    9.37
+   ],
+   [
+    11.29,
+    11.39
+   ]
+  ]
  },
  {
+  "id": "B2b",
   "t": 12.9,
-  "dur": 5.452,
-  "text": "First, Al Qaadiseeya. Nineteen kilometres east of KAFD, three hundred and nine showrooms."
+  "dur": 5.45,
+  "text": "First, Al Qaadiseeya. Nineteen kilometres east of KAFD, three hundred and nine showrooms.",
+  "pauses": [
+   [
+    14.28,
+    14.74
+   ],
+   [
+    16.49,
+    16.74
+   ]
+  ]
+ },
+ {
+  "id": "B2c",
+  "t": 20.4,
+  "dur": 4.52,
+  "text": "Then Al Shiffa, twenty four kilometres south. Two hundred and eleven more.",
+  "pauses": [
+   [
+    21.38,
+    21.55
+   ],
+   [
+    22.92,
+    23.37
+   ]
+  ]
+ },
+ {
+  "id": "B2d",
+  "t": 26.4,
+  "dur": 4.54,
+  "text": "We did not guess. We photographed the floors, and read the prices on the windscreens.",
+  "pauses": [
+   [
+    27.28,
+    27.68
+   ],
+   [
+    28.85,
+    29.01
+   ]
+  ]
+ },
+ {
+  "id": "B2d",
+  "t": 31.7,
+  "dur": 3.29,
+  "text": "Stock, prices and presentation. All seen in person.",
+  "pauses": [
+   [
+    32.02,
+    32.14
+   ],
+   [
+    33.49,
+    33.84
+   ]
+  ]
+ },
+ {
+  "id": "B2e",
+  "t": 36.6,
+  "dur": 4.11,
+  "text": "Every showroom pinned at its coordinates, and logged on one master sheet.",
+  "pauses": [
+   [
+    38.67,
+    38.99
+   ]
+  ]
+ },
+ {
+  "id": "B3",
+  "t": 42.2,
+  "dur": 4.71,
+  "text": "Five hundred and twenty showrooms. Five hundred and fourteen, pinned on the map.",
+  "pauses": [
+   [
+    43.96,
+    44.42
+   ],
+   [
+    45.71,
+    45.91
+   ]
+  ]
+ },
+ {
+  "id": "B3",
+  "t": 47.7,
+  "dur": 6.73,
+  "text": "Thirty one thousand, eight hundred and sixty nine cars on the floor. Three point six billion riyals of stock.",
+  "pauses": [
+   [
+    48.81,
+    49.11
+   ],
+   [
+    51.49,
+    52.06
+   ],
+   [
+    54.22,
+    54.32
+   ]
+  ]
+ },
+ {
+  "id": "B4",
+  "t": 56.2,
+  "dur": 2.03,
+  "text": "Twenty five owners opened their books.",
+  "pauses": []
+ },
+ {
+  "id": "B4",
+  "t": 59.0,
+  "dur": 8.54,
+  "text": "Al Qaadiseeya alone sells an estimated fifteen point seven billion riyals of cars a year. And that is the conservative figure.",
+  "pauses": [
+   [
+    60.39,
+    60.64
+   ],
+   [
+    64.91,
+    65.5
+   ],
+   [
+    65.87,
+    66.14
+   ]
+  ]
+ },
+ {
+  "id": "B5",
+  "t": 69.6,
+  "dur": 1.56,
+  "text": "And we found where the money leaks.",
+  "pauses": []
+ },
+ {
+  "id": "B5",
+  "t": 71.8,
+  "dur": 8.5,
+  "text": "Eleven of thirteen floors have no bank on site. In Al Shiffa, one hundred and ninety four of two hundred and ten sell for cash only.",
+  "pauses": [
+   [
+    74.51,
+    75.06
+   ],
+   [
+    75.92,
+    76.21
+   ],
+   [
+    78.79,
+    79.04
+   ]
+  ]
+ },
+ {
+  "id": "B5",
+  "t": 81.2,
+  "dur": 5.97,
+  "text": "On twenty four floors alone, one point four billion riyals a year walks away, for want of a loan.",
+  "pauses": [
+   [
+    82.7,
+    83.05
+   ],
+   [
+    85.83,
+    86.22
+   ]
+  ]
+ },
+ {
+  "id": "B6",
+  "t": 89.4,
+  "dur": 4.97,
+  "text": "No one else holds this. The largest sub-dealer mapping of its kind, on one standard.",
+  "pauses": [
+   [
+    90.61,
+    91.02
+   ],
+   [
+    93.26,
+    93.41
+   ]
+  ]
+ },
+ {
+  "id": "B7",
+  "t": 96.4,
+  "dur": 1.27,
+  "text": "And it is already moving.",
+  "pauses": []
+ },
+ {
+  "id": "B7",
+  "t": 98.4,
+  "dur": 8.09,
+  "text": "In one month, twenty sub-dealers signed with AutoLink. Sixteen more agreements are out for signature, and sixty four are in the pipeline.",
+  "pauses": [
+   [
+    98.95,
+    99.19
+   ],
+   [
+    101.39,
+    101.99
+   ],
+   [
+    104.28,
+    104.61
+   ]
+  ]
+ },
+ {
+  "id": "B7",
+  "t": 107.6,
+  "dur": 3.27,
+  "text": "We are at the table with eighteen banks and finance companies.",
+  "pauses": [
+   [
+    108.44,
+    108.7
+   ]
+  ]
+ },
+ {
+  "id": "B7b",
+  "t": 112.9,
+  "dur": 1.59,
+  "text": "And the lenders are coming with us.",
+  "pauses": []
+ },
+ {
+  "id": "B7b",
+  "t": 115.2,
+  "dur": 4.42,
+  "text": "Saudi Arabia's leading banks and finance companies, partnering with AutoLink.",
+  "pauses": [
+   [
+    117.97,
+    118.31
+   ],
+   [
+    119.42,
+    119.52
+   ]
+  ]
+ },
+ {
+  "id": "B8",
+  "t": 121.8,
+  "dur": 2.94,
+  "text": "We are not here to map a market. We are here to move it.",
+  "pauses": [
+   [
+    123.36,
+    123.68
+   ]
+  ]
+ },
+ {
+  "id": "B8",
+  "t": 127.6,
+  "dur": 2.48,
+  "text": "AutoLink. From the showroom floor, to KAFD.",
+  "pauses": [
+   [
+    128.19,
+    128.49
+   ]
+  ]
  }
 ]

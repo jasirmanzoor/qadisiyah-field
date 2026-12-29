@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createStage, S, type Show } from "./stage";
 import { clamp01, CUE, lin, span } from "./timeline";
 
 /** Ground units are kilometres: x east, z south, origin 24.735 N 46.75 E (tools/make_assets.py). */
@@ -40,7 +41,7 @@ void main() {
 }`;
 
 const FIELD = /* glsl */ `
-uniform float uT, uWake, uOpen, uPx, uNearQ, uLit; uniform vec2 uQ;
+uniform float uT, uWake, uOpen, uPx, uNearQ, uNearS, uLit, uRelief; uniform vec2 uQ, uS;
 attribute vec4 aOrb; attribute vec3 aDust; attribute vec2 aCity; attribute float aSeed;
 varying float vTone, vShade, vA;
 vec3 turn(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
@@ -54,7 +55,7 @@ void main() {
   float ring = step(1.2, aOrb.w);
   // Orb: shell with slow relief; ring on Keplerian turns.
   vec3 dir = turn(aOrb.xyz, uT * mix(.13, .62 / pow(aOrb.w, 1.5), ring));
-  float bump = wave(dir * 1.2, uT * .62);
+  float bump = wave(dir * 1.2, uT * .62) * uRelief;
   vec3 orb = tilt(dir * ${R.toFixed(1)} * mix(1. + bump * .078, aOrb.w, ring));
   // Before it: an accretion disc winding inward around nothing.
   float inward = stag(uWake, aSeed * .7 + (1. - ring) * .3, .9);
@@ -71,7 +72,7 @@ void main() {
   vec4 mv = viewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
   // The coarse city thins out where the detailed district takes over.
-  float inQ = step(max(abs(aCity.x - uQ.x), abs(aCity.y - uQ.y)), 3.4) * a * uNearQ;
+  float inQ = max(step(max(abs(aCity.x - uQ.x), abs(aCity.y - uQ.y)), 3.4) * uNearQ, step(max(abs(aCity.x - uS.x), abs(aCity.y - uS.y)), 3.4) * uNearS) * a;
   float size = mix(mix(.215, .13 + .1 * aSeed, ring), .10 + .055 * aSeed, a) * mix(.55, 1., max(inward, a));
   gl_PointSize = min(size * uPx / -mv.z, mix(60., 4.6, a)) * (1. - inQ);
   if (inQ > .98 || -mv.z < .05) gl_Position = vec4(2., 2., 2., 1.);
@@ -100,6 +101,10 @@ void main() {
 
 const QUAD = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 
+/** Stretches with fast motion, which get the most shutter samples. */
+const FAST: [number, number][] = [[6.8, 18], [18.7, 27], [35, 41.1], [46.8, 49.4], [51.5, 54], [55, 57.3], [58.4, 61], [68.2, 73.4], [75.5, 77.5], [80, 90], [93.8, 96.5], [98.6, 100.5], [106.6, 109], [111.8, 114], [119.8, 128]];
+const moving = (t: number) => FAST.some(([a, b]) => t >= a && t <= b) || [27.75, 28.85, 29.95, 31.05, 32.15, 33.2, 34.15].some((a) => t >= a && t <= a + 0.8);
+
 export type World = Awaited<ReturnType<typeof createWorld>>;
 
 export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) => string, w: number, h: number) {
@@ -111,11 +116,14 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
     t.anisotropy = 8;
     return t;
   };
-  const [cityPts, distPts, doorsAll, sat, satQ, shots] = await Promise.all([
-    bin("city.bin"), bin("district-q.bin"), fetch(url("doors.json")).then((r) => r.json() as Promise<{ q: [string, number, number][] }>),
-    tex("sat-2k.jpg"), tex("sat-q.jpg"), Promise.all(AVENUE.map(([f]) => tex(`photos/${f}.jpg`))),
+  type Door = [string, number, number];
+  const json = async <T,>(p: string) => (await (await fetch(url(p))).json()) as T;
+  const [cityPts, distPts, distPtsS, doorsAll, shows, sat, satQ, satS, shots] = await Promise.all([
+    bin("city.bin"), bin("district-q.bin"), bin("district-s.bin"), json<{ q: Door[]; s: Door[] }>("doors.json"), json<Show[]>("showrooms.json"),
+    tex("sat-2k.jpg"), tex("sat-q.jpg"), tex("sat-s.jpg"), Promise.all(AVENUE.map(([f]) => tex(`photos/${f}.jpg`))),
   ]);
-  const doors = doorsAll.q;
+  const NQ = doorsAll.q.length;
+  const doors = [...doorsAll.q, ...doorsAll.s];
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
@@ -147,6 +155,7 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
   };
   const cityGround = ground(sat, 0, 0, 0.54 * KX, 0.57 * KY, -0.02, -10);
   const distGround = ground(satQ, Q.x, Q.z, 6.8, 6.8, -0.012, -9);
+  const distGroundS = ground(satS, S.x, S.z, 6.8, 6.8, -0.012, -9);
 
   // --- the field of beads
   const N = cityPts.length / 2;
@@ -177,15 +186,19 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
     return m.uniforms;
   };
   const field = pts(N, { aOrb: [orb, 4], aDust: [dust, 3], aCity: [city, 2], aSeed: [seed, 1] }, FIELD, {
-    uT: { value: 0 }, uWake: { value: 0 }, uOpen: { value: 0 }, uNearQ: { value: 0 }, uLit: { value: 0 }, uQ: { value: new THREE.Vector2(Q.x, Q.z) },
+    uT: { value: 0 }, uWake: { value: 0 }, uOpen: { value: 0 }, uNearQ: { value: 0 }, uLit: { value: 0 }, uQ: { value: new THREE.Vector2(Q.x, Q.z) }, uNearS: { value: 0 }, uRelief: { value: 1 }, uS: { value: new THREE.Vector2(S.x, S.z) },
   });
-  const DN = distPts.length / 2;
-  const at = new Float32Array(DN * 2), ds = new Float32Array(DN);
-  for (let i = 0; i < DN; i++) {
-    at.set([distPts[i * 2]! / 1000, distPts[i * 2 + 1]! / 1000], i * 2);
-    ds[i] = hash(i, 12);
-  }
-  const district = pts(DN, { aAt: [at, 2], aSeed: [ds, 1] }, DISTRICT, { uShow: { value: 0 }, uNear: { value: 0 }, uQ: { value: new THREE.Vector2(Q.x, Q.z) } });
+  const fieldPoints = scene.children[scene.children.length - 1]!;
+  const makeDistrict = (raw: Int16Array, c: THREE.Vector3) => {
+    const n = raw.length / 2, at = new Float32Array(n * 2), ds = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      at.set([raw[i * 2]! / 1000, raw[i * 2 + 1]! / 1000], i * 2);
+      ds[i] = hash(i, 12);
+    }
+    const u = pts(n, { aAt: [at, 2], aSeed: [ds, 1] }, DISTRICT, { uShow: { value: 0 }, uNear: { value: 0 }, uQ: { value: new THREE.Vector2(c.x, c.z) } });
+    return { u, points: scene.children[scene.children.length - 1]! };
+  };
+  const district = makeDistrict(distPts, Q), districtS = makeDistrict(distPtsS, S);
 
   // --- dark glass core
   const coreMat = new THREE.ShaderMaterial({
@@ -237,11 +250,17 @@ void main(){ vec2 hs = vec2(uAspect,1.)*.5, p = (vUv-.5)*vec2(uAspect,1.); vec2 
   const heads = add(new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), lit(0.55), doors.length));
   const stems = add(new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, 0.5, 0), lit(0.12), doors.length));
   // Doors light outward from the middle of the market.
-  const order = doors.map(([, x, z], i) => ({ i, d: Math.hypot(x - Q.x, z - Q.z) })).sort((a, b) => a.d - b.d);
   const rank = new Float32Array(doors.length);
-  order.forEach((o, n) => (rank[o.i] = n / doors.length));
+  for (const [from, to, c] of [[0, NQ, Q], [NQ, doors.length, S]] as const) {
+    const order = doors.slice(from, to).map(([, x, z], i) => ({ i: i + from, d: Math.hypot(x - c.x, z - c.z) })).sort((a, b) => a.d - b.d);
+    order.forEach((o, n) => (rank[o.i] = n / (to - from)));
+  }
   const KM = 19;
   const track = add(new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), lit(0.6), KM + 1));
+  const KMS = 24;
+  const trackS = add(new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), lit(0.6), KMS + 1));
+
+  const stage = await createStage(scene, tex, shows, key, BEAD);
 
   // --- shutter: N samples averaged in linear light
   const opts = { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter };
@@ -301,6 +320,28 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     L.lerp(wideAt, w2);
     E.lerp(close, d);
     L.lerp(closeAt, d);
+    if (t < 18.6) return;
+    // Up over the city, south past KAFD, down onto Al Shifa.
+    const over = new THREE.Vector3(-3.4 + (t - 21) * 0.15, 36, 41), overAt = new THREE.Vector3(-4.6, 0, 9.4);
+    const g = span(t, 18.8, 21.5), f = span(t, 22.7, 24.7);
+    E.lerp(over, g);
+    L.lerp(overAt, span(t, 18.8, 21.2));
+    const low = S.clone().add(new THREE.Vector3(-0.5 + (t - 24) * 0.05, 1.75, 2.1)), lowAt = S.clone().add(new THREE.Vector3(-0.28, 0, 0.02));
+    mix3(E, low, f, span(t, 22.5, 24.6));
+    L.lerp(lowAt, span(t, 22.6, 24.5));
+    if (t < 25) return;
+    stage.pose(t, E, L);
+    if (t < CUE.back[0]) return;
+    // The close: Riyadh again, then the orb, then its rim as a horizon under the name.
+    const v = t - 121;
+    // Straight up off the lot: the same ground, seen as a city.
+    mix3(E, T1.set(-2 + v * 0.35, 50 - v * 0.7, 43 - v * 0.6), span(t, 120.0, 122.0), span(t, 119.9, 121.9));
+    L.lerp(T1.set(-1, 0, 2.5), span(t, 120.0, 121.9));
+    const h = span(t, 123.3, 126.0), j = span(t, 125.2, 128.0);
+    E.lerp(T1.set(-1.5, 17.5, 47), h);
+    L.lerp(T1.set(0, 15.2, 0), h);
+    E.lerp(T1.set(0, 24.6 + (t - 128) * 0.03, 25 - (t - 128) * 0.12), j);
+    L.lerp(T1.set(0, 27.6, 0), j);
   }
 
   function sample(t: number) {
@@ -311,20 +352,30 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     camera.lookAt(L);
     camera.updateMatrixWorld();
     const px = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const wake = lin(t, ...CUE.wake), open = lin(t, ...CUE.open);
+    const wake = lin(t, ...CUE.wake), open = t < 60 ? lin(t, ...CUE.open) : 1 - lin(t, ...CUE.gather);
+    const onMap = 1 - span(t, ...CUE.stage) + span(t, ...CUE.back);
+    const world = onMap > 0.001;
     const inDistrict = lin(t, ...CUE.district) * 1;
-    field.uT.value = t; field.uWake.value = wake; field.uOpen.value = open; field.uPx.value = px;
+    field.uT.value = t; field.uRelief.value = t < 60 ? 1 : 0.5; field.uWake.value = wake; field.uOpen.value = open; field.uPx.value = px;
     const dist = E.distanceTo(Q);
     const near = 1 - span(dist, 13, 23);
     field.uNearQ.value = 1 - span(dist, 6, 13);
-    district.uNear.value = near;
-    field.uLit.value = span(t, 6.2, 7.6) * 0.5;
-    district.uShow.value = inDistrict; district.uPx.value = px;
-    const coreK = span(t, 1.5, 3.1) * (1 - span(t, 4.95, 5.7));
+    const distS = E.distanceTo(S), nearS = 1 - span(distS, 13, 23);
+    field.uNearS.value = t < 60 ? 1 - span(distS, 6, 13) : 0;
+    district.u.uNear!.value = near;
+    districtS.u.uNear!.value = nearS;
+    fieldPoints.visible = world && !(t > 25.8 && t < 60);
+    district.points.visible = near > 0.001 && t < 60;
+    districtS.points.visible = nearS > 0.001 && t > 22 && t < 36;
+    field.uLit.value = span(t, 6.2, 7.6) * (t < 60 ? 0.5 : 0.62) * onMap - (t < 60 ? 0 : (1 - onMap) * 0.48);
+    district.u.uShow!.value = inDistrict; district.u.uPx!.value = px;
+    districtS.u.uShow!.value = lin(t, 23.0, 24.6) * (1 - lin(t, 35.0, 36.2)); districtS.u.uPx!.value = px;
+    const coreK = span(t, 1.5, 3.1) * (1 - span(t, 4.95, 5.7)) + span(t, 125.2, 126.4);
     core.visible = coreK > 0.001;
     coreMat.uniforms.uFade.value = coreK;
-    (cityGround.material as THREE.ShaderMaterial).uniforms.uK.value = span(t, 5.6, 7.4) * 0.85 * (0.12 + 0.88 * span(E.y, 0.15, 1.3));
-    (distGround.material as THREE.ShaderMaterial).uniforms.uK.value = near * (0.10 + 0.9 * span(E.y, 0.15, 1.3));
+    (cityGround.material as THREE.ShaderMaterial).uniforms.uK.value = span(t, 5.6, 7.4) * 0.85 * onMap * (t < 60 ? 1 : 1 - span(t, 123.9, 125.6)) * (0.12 + 0.88 * span(E.y, 0.15, 1.3));
+    (distGround.material as THREE.ShaderMaterial).uniforms.uK.value = t < 60 ? near * (0.10 + 0.9 * span(E.y, 0.15, 1.3)) : 0;
+    (distGroundS.material as THREE.ShaderMaterial).uniforms.uK.value = t < 60 ? nearS * onMap * (0.18 + 0.82 * span(E.y, 0.45, 1.3)) : 0;
 
     const cs = streetS(t);
     photos.forEach((p, i) => {
@@ -366,13 +417,14 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
 
     const photographed = new Set(AVENUE.map(([, id]) => id));
     doors.forEach(([id, x, z], i) => {
-      const early = photographed.has(id);
-      const t0 = early ? 13.55 : CUE.doors[0] + rank[i]! * (CUE.doors[1] - CUE.doors[0]);
-      const k = span(t, t0, t0 + 0.42);
+      const south = i >= NQ, early = !south && photographed.has(id), win = south ? CUE.doorsS : CUE.doors;
+      const t0 = early ? 13.55 : win[0] + rank[i]! * (win[1] - win[0]);
+      const close = t > 60;
+      const k = close ? span(t, 121.2 + rank[i]! * 0.8, 121.9 + rank[i]! * 0.8) * (1 - span(t, 123.5, 124.4)) : span(t, t0, t0 + 0.42) * (south ? 1 - span(t, 34.8, 35.7) : 1 - span(t, 25, 26));
       const settle = 1 + Math.sin(clamp01((t - t0 - 0.2) / 0.5) * Math.PI) * 0.12 * (k > 0 ? 1 : 0);
       const hgt = (0.085 + 0.05 * hash(i, 21)) * k * settle;
       const far = Math.max(1, Math.min(4.5, E.distanceTo(Q) / 5.2));
-      const r = k * 0.0135 * (early ? 1 + (far - 1) * 0.8 : 1);
+      const r = k * 0.0135 * (close ? 5.5 : early && t < 19 ? 1 + (far - 1) * 0.8 : 1 + (Math.min(far, 5) - 1) * 0.8 * span(t, 18.8, 20.5) * (south ? 0 : 1));
       M.compose(P.set(x, hgt, z), QT.identity(), SC.setScalar(Math.max(r, 1e-5)));
       heads.setMatrixAt(i, M);
       M.compose(P.set(x, 0, z), QT, SC.set(0.0028 * k + 1e-6, Math.max(hgt, 1e-5), 0.0028 * k + 1e-6));
@@ -388,6 +440,20 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
       track.setMatrixAt(i, M);
     }
     track.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i <= KMS; i++) {
+      const t0 = CUE.lineS[0] + (i / KMS) * (CUE.lineS[1] - CUE.lineS[0] - 0.25);
+      const k = span(t, t0, t0 + 0.28) * (1 - span(t, 23.5, 24.0));
+      P.copy(KAFD).lerp(S, i / S.distanceTo(KAFD));
+      P.y = 0.12 + (1 - k) * 0.8;
+      M.compose(P, QT.identity(), SC.setScalar(Math.max(1e-5, k * (i === 0 ? 0.3 : 0.16))));
+      trackS.setMatrixAt(i, M);
+    }
+    trackS.instanceMatrix.needsUpdate = true;
+    heads.visible = stems.visible = t < 36 || t > 121;
+    track.visible = t < 18;
+    trackS.visible = t > 21 && t < 24.2;
+    core.position.y = ORB.y;
+    stage.update(t, px);
     renderer.setRenderTarget(one);
     renderer.clear();
     renderer.render(scene, camera);
@@ -397,9 +463,9 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     draw(frame: number, fps: number, shutter: boolean) {
       const now = frame / fps;
       // Photographs stay legible under a 72-degree shutter; elsewhere 180. Fast moves take more samples so edges smear, not strobe.
-      const photo = span(now, 8.0, 8.8) * (1 - span(now, 13.3, 14.0));
+      const photo = span(now, 8.0, 8.8) * (1 - span(now, 13.3, 14.0)) + span(now, 25.2, 26.2) * (1 - span(now, 35.4, 36.4));
       const open = 0.5 - 0.3 * photo;
-      const samples = !shutter ? 1 : now < 4.7 ? 4 : now < 6.8 ? 6 : now < 18 ? 10 : 4;
+      const samples = !shutter ? 1 : now < 4.7 ? 4 : now < 6.8 ? 6 : moving(now) ? 9 : 4;
       renderer.setRenderTarget(sum);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
