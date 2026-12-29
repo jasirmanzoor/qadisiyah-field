@@ -420,7 +420,7 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
       const south = i >= NQ, early = !south && photographed.has(id), win = south ? CUE.doorsS : CUE.doors;
       const t0 = early ? 13.55 : win[0] + rank[i]! * (win[1] - win[0]);
       const close = t > 60;
-      const k = close ? span(t, 121.2 + rank[i]! * 0.8, 121.9 + rank[i]! * 0.8) * (1 - span(t, 123.5, 124.4)) : span(t, t0, t0 + 0.42) * (south ? 1 - span(t, 34.8, 35.7) : 1 - span(t, 25, 26));
+      const k = close ? span(t, 121.2 + rank[i]! * 0.8, 121.9 + rank[i]! * 0.8) * (1 - span(t, 123.5, 124.4)) : span(t, t0, t0 + 0.42) * (south ? 1 - span(t, 24.9, 25.6) : 1 - span(t, 25, 26));
       const settle = 1 + Math.sin(clamp01((t - t0 - 0.2) / 0.5) * Math.PI) * 0.12 * (k > 0 ? 1 : 0);
       const hgt = (0.085 + 0.05 * hash(i, 21)) * k * settle;
       const far = Math.max(1, Math.min(4.5, E.distanceTo(Q) / 5.2));

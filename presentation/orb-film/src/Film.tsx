@@ -102,7 +102,7 @@ function SheetNames({ world, h }: { world: World; h: number }) {
         const p = world.project(t, rowAt(i));
         if (p.y < -60 || p.y > h + 60) return null;
         return (
-          <div key={r.id} style={{ position: "absolute", left: p.x, top: p.y, transform: "translateY(-50%)", opacity: near * (1 - span(p.y, h * 0.7, h * 0.79) * span(t, 40.3, 41) * (1 - span(t, 41.4, 42))), fontSize: pitch * 0.5, whiteSpace: "nowrap", color: PALE, fontWeight: 500, letterSpacing: "-0.015em", width: pitch * 15 }}>
+          <div key={r.id} style={{ position: "absolute", left: p.x, top: p.y, transform: "translateY(-50%)", opacity: near * (1 - span(p.y, h * 0.7, h * 0.79) * span(t, 39.2, 39.7) * (1 - span(t, 41.4, 42))), fontSize: pitch * 0.5, whiteSpace: "nowrap", color: PALE, fontWeight: 500, letterSpacing: "-0.015em", width: pitch * 15 }}>
             <span style={{ display: "inline-block", width: pitch * 10.9, overflow: "hidden", textOverflow: "ellipsis", verticalAlign: "bottom" }}>{r.name}</span>
             <span style={{ display: "inline-block", width: pitch * 3.6, textAlign: "right", color: DIM, fontVariantNumeric: "tabular-nums" }}>{r.cars ? num(r.cars) : ""}</span>
           </div>
@@ -150,7 +150,7 @@ export const Film: React.FC<{ shutter: boolean }> = ({ shutter }) => {
     <AbsoluteFill style={{ background: "#000", fontFamily: "Inter, sans-serif" }}>
       <style>{css}</style>
       <canvas ref={canvas} width={width} height={height} style={{ position: "absolute", inset: 0 }} />
-      <Shade show={span(t, 40.3, 41.0) * (1 - span(t, 41.4, 42.0))} background="linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(0,0,0,.97) 21%, rgba(0,0,0,0) 40%)" />
+      <Shade show={span(t, 39.2, 39.7) * (1 - span(t, 41.4, 42.0))} background="linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(0,0,0,.97) 21%, rgba(0,0,0,0) 40%)" />
       <Shade show={span(t, 88.7, 89.4) * (1 - span(t, 94.2, 95.0))} background="linear-gradient(90deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.86) 34%, rgba(0,0,0,0) 62%)" />
       <AbsoluteFill style={{ opacity: 1 - span(t, ...CUE.out) }}>
         {/* 01 Intelligence awakens */}
