@@ -1,3 +1,4 @@
+import { PageScroll } from "@/components/page-scroll";
 import { useMemo, useState } from "react";
 import { useField } from "@/stores/field";
 import { dealersInMarket } from "@/lib/markets";
@@ -35,18 +36,17 @@ export function CeoPage() {
     a.click();
   }
 
-  return (
-    <div className={slides ? "fixed inset-0 z-40 overflow-auto bg-bg p-6" : "flex flex-col gap-4 p-4"}>
+  const body = (
+    <>
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-lg font-semibold">CEO brief</h1>
         {(["both", "qadisiyah", "shifa"] as const).map((id) => (
-          <button key={id} type="button" className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold" onClick={() => setMarket(id)}>{id}</button>
+          <button key={id} type="button" className="min-h-11 rounded-full bg-surface-2 px-4 text-sm font-semibold" onClick={() => setMarket(id)}>{id}</button>
         ))}
-        <button type="button" className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold" onClick={() => setSlides((v) => !v)}>{slides ? "Exit slides" : "Slides"}</button>
-        <button type="button" className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold" onClick={() => window.print()}>Export PDF</button>
-        <button type="button" className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold" onClick={exportCsv}>Export table</button>
+        <button type="button" className="min-h-11 rounded-full bg-surface-2 px-4 text-sm font-semibold" onClick={() => setSlides((v) => !v)}>{slides ? "Exit slides" : "Slides"}</button>
+        <button type="button" className="min-h-11 rounded-full bg-surface-2 px-4 text-sm font-semibold" onClick={() => window.print()}>Export PDF</button>
+        <button type="button" className="min-h-11 rounded-full bg-surface-2 px-4 text-sm font-semibold" onClick={exportCsv}>Export table</button>
       </div>
-      <p className="text-xs text-muted">{confidence}</p>
+      {slides ? <p className="text-xs text-muted">{confidence}</p> : null}
       <section className="grid grid-cols-2 gap-2">
         <article className="rounded-2xl bg-surface-2 p-3"><p className="text-xs text-muted">Showrooms</p><p className="text-2xl font-semibold">{rows.length}</p></article>
         <article className="rounded-2xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock observed</p><p className="text-2xl font-semibold">{stock}</p></article>
@@ -64,6 +64,11 @@ export function CeoPage() {
         <p className="mt-1 text-sm">Finance is recorded on {finance} of {rows.length} desks. The rest cannot be treated as unwilling — the field was not taken.</p>
         <p className="mt-1 text-sm">Estimated value uses only lots with both stock and ASP. Do not scale it to the full market.</p>
       </section>
-    </div>
+    </>
+  );
+  return slides ? (
+    <div className="fixed inset-0 z-50 flex flex-col gap-4 overflow-auto bg-bg p-6">{body}</div>
+  ) : (
+    <PageScroll title="CEO brief" sub={confidence}>{body}</PageScroll>
   );
 }

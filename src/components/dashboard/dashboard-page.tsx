@@ -1,3 +1,4 @@
+import { PageScroll } from "@/components/page-scroll";
 import { Button } from "@/components/ui/button";
 import { FigureBadge, StatusBadge } from "@/components/ui/field";
 import { ClientOnly } from "@/components/client-only";
@@ -107,21 +108,19 @@ export function DashboardPage() {
           : t.highCoverage;
 
   return (
-    <div className="overflow-auto">
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-4 lg:px-6 lg:py-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.dashboard}</h1>
-          <p className="text-xs text-muted">{market === "shifa" ? t.engineSubShifa : t.engineSub}</p>
-        </div>
+    <PageScroll
+      title={t.dashboard}
+      sub={market === "shifa" ? t.engineSubShifa : t.engineSub}
+      aside={
         <button
           type="button"
           onClick={() => setObservedOnly((v) => !v)}
-          className="min-h-10 shrink-0 rounded-full bg-surface px-3 text-xs font-semibold shadow-[var(--shadow-border)]"
+          className="min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold text-(--story-pale) ring-1 ring-(--story-line)"
         >
           {observedOnly ? t.observedOnly : t.disclosedFigures}
         </button>
-      </div>
+      }
+    >
       <PulseSection snapshot={snapshot} lang={lang} />
 
       {market === "shifa" ? (
@@ -355,8 +354,7 @@ export function DashboardPage() {
         </Button>
         <Button onClick={exportXls}>{t.exportExcel}</Button>
       </div>
-    </div>
-    </div>
+    </PageScroll>
   );
 }
 

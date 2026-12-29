@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 /**
  * Cross-screen UI intents. The command palette lives in the shell, the map
- * lives on "/", so a jump to a showroom is posted here and the map consumes it.
+ * lives on "/field", so a jump to a showroom is posted here and the map consumes it.
  */
 type UiState = {
   paletteOpen: boolean;

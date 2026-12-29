@@ -1,3 +1,4 @@
+import { PageScroll } from "@/components/page-scroll";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { FLOOR_WATCH_ID, FLOOR_WATCH_INSTRUCTION } from "@/lib/floor-watch";
@@ -80,8 +81,7 @@ export function ResearchPage() {
   }, [watching]);
 
   return (
-    <div className="flex flex-col gap-4 overflow-auto px-4 py-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t.research}</h1>
+    <PageScroll title={t.research}>
       <section className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-border)]">
         <p className="text-sm font-medium">{t.floorWatch}</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">{FLOOR_WATCH_INSTRUCTION}</p>
@@ -132,6 +132,6 @@ export function ResearchPage() {
           ))}
         </ul>
       </section>
-    </div>
+    </PageScroll>
   );
 }

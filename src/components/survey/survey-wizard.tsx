@@ -106,7 +106,7 @@ export function SurveyWizard({ dealershipId }: { dealershipId: string }) {
   if (!dealer) {
     return (
       <div className="p-6 text-sm text-muted">
-        Dealership not found. <Link to="/">Back to map</Link>
+        Dealership not found. <Link to="/field">Back to map</Link>
       </div>
     );
   }
@@ -126,7 +126,7 @@ export function SurveyWizard({ dealershipId }: { dealershipId: string }) {
           type="button"
           aria-label={step === 0 ? t.map : t.back}
           className="grid size-12 shrink-0 place-items-center rounded-xl"
-          onClick={() => (step === 0 ? navigate({ to: "/" }) : void patchSurvey(dealershipId, {}, step - 1))}
+          onClick={() => (step === 0 ? navigate({ to: "/field" }) : void patchSurvey(dealershipId, {}, step - 1))}
         >
           <ChevronLeft className="size-6" />
         </button>
@@ -250,7 +250,7 @@ export function SurveyWizard({ dealershipId }: { dealershipId: string }) {
             disabled={!submitGate.ok}
             onClick={async () => {
               await patchSurvey(dealershipId, payload, step, "completed");
-              navigate({ to: "/" });
+              navigate({ to: "/field" });
             }}
           >
             {t.submit}

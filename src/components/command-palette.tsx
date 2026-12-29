@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bot,
   CloudUpload,
+  Compass,
   Languages,
   LayoutList,
   LocateFixed,
@@ -11,6 +12,7 @@ import {
   MapPinPlus,
   Mic,
   Moon,
+  Orbit,
   Repeat,
   Route as RouteIcon,
   Satellite,
@@ -130,19 +132,21 @@ export function CommandPalette() {
       const m = dealerMarket(d);
       if (m !== market) setMarket(m);
       requestFocus(d.id);
-      void navigate({ to: "/" });
+      void navigate({ to: "/field" });
     });
   }
 
   function mapTool(kind: Parameters<typeof requestMapAction>[0]) {
     run(() => {
       requestMapAction(kind);
-      void navigate({ to: "/" });
+      void navigate({ to: "/field" });
     });
   }
 
   const pages = [
-    { to: "/", label: t.map, icon: MapIcon, key: "M" },
+    { to: "/", label: lang === "ar" ? "القصة" : "Story", icon: Orbit, key: "H" },
+    { to: "/tour", label: lang === "ar" ? "جولة" : "Tour", icon: Compass, key: "T" },
+    { to: "/field", label: t.map, icon: MapIcon, key: "M" },
     { to: "/dashboard", label: t.dashboard, icon: BarChart3, key: "D" },
     { to: "/research", label: t.research, icon: Bot, key: "R" },
     { to: "/ops", label: t.ops, icon: Workflow, key: "O" },

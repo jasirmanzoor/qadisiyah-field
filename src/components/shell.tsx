@@ -15,7 +15,7 @@ import { marketCounts } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 import { useField } from "@/stores/field";
 import { usePrefs } from "@/stores/prefs";
-import { BarChart3, Bot, CloudOff, Compass, Loader2, Map as MapIcon, Search, Workflow } from "lucide-react";
+import { BarChart3, Bot, CloudOff, Compass, Loader2, Map as MapIcon, Orbit, Search, Workflow } from "lucide-react";
 import { useEffect, useMemo } from "react";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -149,10 +149,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     seenPending.current = pending;
   }, [pending, online, lastError, t]);
 
-  // ⌘K / Ctrl+K and "/" open the palette; "g" then m/d/r/o jumps between pages.
+  // ⌘K / Ctrl+K and "/" open the palette; "g" then h/t/m/d/r/o jumps between pages.
   useEffect(() => {
     let leader = 0;
-    const go: Record<string, string> = { m: "/", d: "/dashboard", r: "/research", o: "/ops" };
+    const go: Record<string, string> = { h: "/", t: "/tour", m: "/field", d: "/dashboard", r: "/research", o: "/ops" };
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = Boolean(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
@@ -191,7 +191,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!user) return <RedirectToSignIn />;
 
   const nav = [
-    { to: "/", label: lang === "ar" ? "جولة" : "Tour", icon: Compass },
+    { to: "/", label: lang === "ar" ? "القصة" : "Story", icon: Orbit },
+    { to: "/tour", label: lang === "ar" ? "جولة" : "Tour", icon: Compass },
     { to: "/field", label: t.map, icon: MapIcon },
     { to: "/dashboard", label: t.dashboard, icon: BarChart3 },
     { to: "/research", label: t.research, icon: Bot },
@@ -314,7 +315,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {isSurvey ? null : (
-      <nav className="qads-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border/80 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav className="qads-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border/80 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {nav.map((item) => {
           const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
           const Icon = item.icon;
@@ -328,7 +329,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 active ? "text-fg" : "text-muted",
               )}
             >
-              <span className={cn("grid h-7 w-14 place-items-center rounded-full transition-all duration-200", active ? "bg-primary text-primary-fg" : "")}>
+              <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-all duration-200", active ? "bg-primary text-primary-fg" : "")}>
                 <Icon className="size-[18px]" />
               </span>
               {item.label}

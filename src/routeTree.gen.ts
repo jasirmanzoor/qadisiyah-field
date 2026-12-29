@@ -16,6 +16,7 @@ import { Route as FieldRouteImport } from './routes/field'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as TourRouteImport } from './routes/tour'
 import { Route as SurveyIdRouteImport } from './routes/survey.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -54,6 +55,11 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TourRoute = TourRouteImport.update({
+  id: '/tour',
+  path: '/tour',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SurveyIdRoute = SurveyIdRouteImport.update({
   id: '/survey/$id',
   path: '/survey/$id',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
+  '/tour': typeof TourRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
+  '/tour': typeof TourRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
+  '/tour': typeof TourRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/ops'
     | '/research'
+    | '/tour'
     | '/survey/$id'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/ops'
     | '/research'
+    | '/tour'
     | '/survey/$id'
     | '/api/auth/$'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/ops'
     | '/research'
+    | '/tour'
     | '/survey/$id'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OpsRoute: typeof OpsRoute
   ResearchRoute: typeof ResearchRoute
+  TourRoute: typeof TourRoute
   SurveyIdRoute: typeof SurveyIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tour': {
+      id: '/tour'
+      path: '/tour'
+      fullPath: '/tour'
+      preLoaderRoute: typeof TourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/survey/$id': {
       id: '/survey/$id'
       path: '/survey/$id'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OpsRoute: OpsRoute,
   ResearchRoute: ResearchRoute,
+  TourRoute: TourRoute,
   SurveyIdRoute: SurveyIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

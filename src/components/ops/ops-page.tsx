@@ -1,3 +1,4 @@
+import { PageScroll } from "@/components/page-scroll";
 import { Button } from "@/components/ui/button";
 import { Input, StatusBadge } from "@/components/ui/field";
 import { COPY, trainingCopy } from "@/lib/i18n";
@@ -72,8 +73,7 @@ export function OpsPage() {
   }, [snapshot.dealerships]);
 
   return (
-    <div className="flex flex-col gap-4 overflow-auto px-4 py-4">
-      <h1 className="text-xl font-semibold tracking-tight">{t.ops}</h1>
+    <PageScroll title={t.ops}>
 
       <TeamCard
         t={t}
@@ -258,7 +258,7 @@ export function OpsPage() {
             ))}
         </ul>
       </section>
-    </div>
+    </PageScroll>
   );
 }
 
