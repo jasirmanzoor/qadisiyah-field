@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>score</title>
+<script>
+// 128 BPM, 136 s. Four on the floor from the first bar to the end card, one hook throughout, a new layer at each reveal.
+window.renderScore = async function () {
+  const SR = 48000, DUR = 136, B = 60 / 128, BAR = 4 * B, END = 70;
+  const ctx = new OfflineAudioContext(2, SR * DUR, SR);
+  const master = ctx.createDynamicsCompressor();
+  master.threshold.value = -14; master.ratio.value = 3.5; master.attack.value = .004; master.release.value = .14;
+  master.connect(ctx.destination);
+  const bus = (g, pan = 0) => { const n = ctx.createGain(); n.gain.value = g; const p = ctx.createStereoPanner(); p.pan.value = pan; n.connect(p); p.connect(master); return n; };
+  const music = bus(1), left = ctx.createStereoPanner(), right = ctx.createStereoPanner();   // everything on "music" pumps with the kick
+  left.pan.value = -.45; right.pan.value = .45; left.connect(music); right.connect(music);
+  // dotted-eighth echo for the hook
+  const echo = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(); echo.delayTime.value = B * .75; fb.gain.value = .34; wet.gain.value = .3;
+  echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(music);
+  const nb = ctx.createBuffer(1, SR * 2, SR); { const d = nb.getChannelData(0); let s = 7; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } }
+  const env = (a, t, g, att, dur) => { a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + att); a.gain.exponentialRampToValueAtTime(.0001, t + dur); };
+  const noise = (t, dur, type, f, q, g, dest = master) => { const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), a = ctx.createGain(); n.buffer = nb; fl.type = type; fl.frequency.value = f; fl.Q.value = q; env(a, t, g, .002, dur); n.connect(fl); fl.connect(a); a.connect(dest); n.start(t, (t * 7.3) % 1.2); n.stop(t + dur + .02); };
+  const tone = (t, f, dur, type, g, dest = music, cut = 2400, att = .005, det = 0) => { const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), a = ctx.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det; fl.type = "lowpass"; fl.Q.value = 1.5; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(Math.max(140, cut * .3), t + dur); env(a, t, g, att, dur); o.connect(fl); fl.connect(a); (Array.isArray(dest) ? dest : [dest]).forEach((d) => a.connect(d)); o.start(t); o.stop(t + dur + .02); };
+  const kick = (t, g = 1) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + .09); env(a, t, g, .002, .34); o.connect(a); a.connect(master); o.start(t); o.stop(t + .36); noise(t, .015, "highpass", 3000, .7, .3 * g); music.gain.setValueAtTime(.3, t); music.gain.linearRampToValueAtTime(1, t + B * .55); };
+  const clap = (t, g = 1) => { noise(t, .17, "bandpass", 1700, 1, .4 * g); noise(t + .011, .13, "bandpass", 1300, 1.3, .25 * g); };
+  const hit = (t, big) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(34, t + 1); env(a, t, big ? .8 : .5, .003, big ? 1.8 : 1); o.connect(a); a.connect(master); o.start(t); o.stop(t + 1.9); noise(t, big ? 2.2 : 1.2, "highpass", 4500, .4, big ? .2 : .12); };
+  const m = (n) => 440 * 2 ** ((n - 69) / 12);
+  // F – G – Am – C: lifts instead of brooding
+  const chords = [[41, 57, 60, 65], [43, 59, 62, 67], [45, 57, 60, 64], [48, 55, 60, 64]];
+  // The hook: [sixteenth, note], one bar per chord. Same rhythm every bar, so it sticks; the last bar turns it around.
+  const hook = [[[0, 69], [3, 72], [6, 76], [8, 74], [11, 72], [14, 69]], [[0, 71], [3, 74], [6, 79], [8, 76], [11, 74], [14, 71]], [[0, 72], [3, 76], [6, 81], [8, 79], [11, 76], [14, 72]], [[0, 76], [3, 79], [6, 76], [8, 74], [11, 72], [14, 74]]];
+  for (let b = 0; b < END; b++) {
+    const t0 = b * BAR, c = chords[b % 4], sec = b < 16 ? 0 : b < 32 ? 1 : b < 48 ? 2 : 3, build = [15, 31, 47, 63, 66].includes(b);
+    for (let q = 0; q < 4; q++) {
+      const t = t0 + q * B; kick(t);
+      if (b >= 1 && q % 2) clap(t);
+      noise(t + B / 2, .13, "highpass", 7500, .6, b < 1 ? .05 : .11);                         // open hat on the off-beat
+      if (b >= 4) for (const s of [1, 3]) noise(t + s * B / 4, .03, "highpass", 9500, .6, .045);  // sixteenth shaker
+      for (const s of [1, 2, 3]) { const oct = s === 3 ? 12 : 0; tone(t + s * B / 4, m(c[0] - 12 + oct), .13, "sawtooth", .34, music, 900); tone(t + s * B / 4, m(c[0] - 12 + oct), .13, "sine", .3, music, 900); }   // rolling bass between kicks
+      if (build) for (let s = 0; s < (q < 2 ? 2 : 4); s++) noise(t + s * B / (q < 2 ? 2 : 4), .09, "bandpass", 2100, .8, .08 + .05 * q);   // snare roll
+    }
+    // syncopated chord stabs
+    if (b >= 2) for (const s of [0, 3, 6, 10, 13]) c.slice(1).forEach((n, i) => { tone(t0 + s * B / 4, m(n), .2, "sawtooth", .055, left, 2600, .004, -9); tone(t0 + s * B / 4, m(n), .2, "sawtooth", .055, right, 2600, .004, 9); });
+    // the hook, from bar 4; doubled an octave up in the second half
+    if (b >= 4) for (const [s, n] of hook[b % 4]) { const t = t0 + s * B / 4; tone(t, m(n), .26, "square", .075, [music, echo], 3600, .003, -5); tone(t, m(n), .26, "sawtooth", .06, [music, echo], 4200, .003, 6); if (sec >= 2) tone(t, m(n + 12), .2, "triangle", .06, [music, echo], 6000, .003); }
+    if (sec >= 1) for (let s = 0; s < 16; s++) tone(t0 + s * B / 4, m(c[1 + (s * 2 + (s >> 2)) % 3] + 24), .09, "triangle", .028, s % 2 ? left : right, 7000, .002);   // glitter
+    if (sec === 3) c.slice(1).forEach((n) => tone(t0, m(n + 12), BAR, "sawtooth", .022, music, 3200, .05));   // wide chords for the last run
+  }
+  const riser = (b) => { const t1 = b * BAR, t0 = t1 - 2 * BAR, n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), a = ctx.createGain(); n.buffer = nb; n.loop = true; fl.type = "bandpass"; fl.Q.value = 2; fl.frequency.setValueAtTime(350, t0); fl.frequency.exponentialRampToValueAtTime(7500, t1); a.gain.setValueAtTime(.001, t0); a.gain.exponentialRampToValueAtTime(.2, t1 - .02); a.gain.linearRampToValueAtTime(0, t1); n.connect(fl); fl.connect(a); a.connect(master); n.start(t0); n.stop(t1 + .02); };
+  [16, 32, 48, 64, 67].forEach((b) => { riser(b); hit(b * BAR, true); });
+  [4, 10, 20, 26, 37, 43, 51, 57, 60].forEach((b) => hit(b * BAR));
+  // last chord rings out under the name
+  hit(END * BAR, true); [45, 57, 64, 69, 72, 76].forEach((n) => [-7, 7].forEach((d) => tone(END * BAR, m(n), 4.4, "sawtooth", .07, d < 0 ? left : right, 3000, .01, d))); music.gain.setValueAtTime(1, END * BAR);
+  const buf = await ctx.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1); let pk = 0;
+  for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+  const k = .89 / pk, pcm = new Int16Array(L.length * 2);
+  for (let i = 0; i < L.length; i++) { pcm[2 * i] = L[i] * k * 32767; pcm[2 * i + 1] = R[i] * k * 32767; }
+  const bytes = new Uint8Array(pcm.buffer); let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { sr: SR, b64: btoa(s), peak: pk };
+};
+</script>
