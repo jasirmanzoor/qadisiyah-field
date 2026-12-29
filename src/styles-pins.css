@@ -146,3 +146,34 @@
   transition: transform 0.25s cubic-bezier(0, 0, 0.25, 1) !important;
   -webkit-transition: -webkit-transform 0.25s cubic-bezier(0, 0, 0.25, 1) !important;
 }
+
+/* Zoomed-out pins: a 12px dot inside a 24px tap target. */
+.qads-pin-dot-hit {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.qads-pin-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 78%, transparent);
+  border: 1.5px solid color-mix(in oklab, #fff 92%, transparent);
+  box-shadow: 0 1px 2px rgba(13, 13, 17, 0.25);
+  transition: transform 120ms ease;
+}
+.leaflet-marker-icon:hover .qads-pin-dot,
+.leaflet-marker-icon:focus-visible .qads-pin-dot {
+  transform: scale(1.35);
+}
+.qads-pin-dot.qads-pin-hit {
+  background: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 80%, transparent);
+}
+.qads-pin-dot.qads-pin-dim { opacity: 0.35; }
+
+/* Offline or blocked tiles: show the plain map background, not broken-image icons. */
+img.leaflet-tile:not(.leaflet-tile-loaded) {
+  visibility: hidden;
+}

@@ -76,6 +76,30 @@ function numberedIcon(
   return icon;
 }
 
+/** Below this zoom, unselected pins draw as dots so dense blocks stay legible. */
+const NUMBER_ZOOM = 17;
+
+function dotIcon(hit: boolean, dim: boolean) {
+  const key = `d:${hit ? 1 : 0}:${dim ? 1 : 0}`;
+  const cached = iconCache.get(key);
+  if (cached) return cached;
+  // 24px touch target around a 12px dot: easy to tap, light on the eye.
+  const icon = L.divIcon({
+    className: "",
+    html: `<div class="qads-pin-dot-hit"><div class="qads-pin-dot${hit ? " qads-pin-hit" : ""}${dim ? " qads-pin-dim" : ""}"></div></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
+  iconCache.set(key, icon);
+  return icon;
+}
+
+function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+  useEffect(() => onZoom(map.getZoom()), [map, onZoom]);
+  return null;
+}
+
 function routeIcon(n: number) {
   const key = `r:${n}`;
   const hit = iconCache.get(key);
@@ -240,6 +264,8 @@ export function MapCanvas({
   }, [me, route]);
 
   const accuracy = me?.accuracy ?? 9999;
+  const [zoom, setZoom] = useState(Math.round(origin.zoom ?? 15));
+  const numbered = zoom >= NUMBER_ZOOM;
 
   return (
     <MapContainer
@@ -259,6 +285,7 @@ export function MapCanvas({
       attributionControl={false}
     >
       <MapSizer />
+      <ZoomWatch onZoom={setZoom} />
       <FlyTo target={focus} />
       <MapClick onClick={onMapClick} />
       <ZoomControl position="bottomleft" />
@@ -284,11 +311,19 @@ export function MapCanvas({
         ? pins.map((d) => {
             const dual = Boolean(dualIds?.has(d.id));
             const n = numbers.get(d.id) ?? 0;
+            const hit = hits.has(d.id);
+            const dim = filtering && !hit;
             return (
               <Marker
                 key={d.id}
                 position={[d.lat, d.lng]}
-                icon={numberedIcon(d.status, n, false, d.flags?.trainingStage === "trained", dual, hits.has(d.id), filtering && !hits.has(d.id))}
+                title={`#${n} · ${d.nameEn}`}
+                alt={`#${n} · ${d.nameEn}`}
+                icon={
+                  numbered || hit || dual
+                    ? numberedIcon(d.status, n, false, d.flags?.trainingStage === "trained", dual, hit, dim)
+                    : dotIcon(hit, dim)
+                }
                 zIndexOffset={hits.has(d.id) ? 800 : dual ? 600 : n}
                 eventHandlers={{ click: () => onSelect(d.id) }}
               >
