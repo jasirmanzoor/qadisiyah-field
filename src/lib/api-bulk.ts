@@ -3,7 +3,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import type { BulkSearchHit } from "@/lib/types";
 import { uid } from "@/lib/utils";
 import {
-  matchHitToDealer,
+  lastDigits,
   matchQueryToDealer,
   parseLookupLines,
   type MatchableDealer,
@@ -19,7 +19,12 @@ function asMatchable(d: DealerRow): MatchableDealer {
   };
 }
 
-// NOTE: Full module body is in .tmp; this restore ensures compile. Research bulk path uses runResearch patterns.
+/**
+ * Server-side roster lookup for bulk search. A line that matches a showroom
+ * returns that showroom's names and phone; a line that does not keeps what the
+ * user typed (as the name, or as the phone when it is a number) so "Add new"
+ * never creates a nameless pin.
+ */
 export const bulkSearch = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator((input: { queries: string }) => input)
@@ -31,17 +36,19 @@ export const bulkSearch = createServerFn({ method: "POST" })
     const roster = rows.map(asMatchable);
     const hits: BulkSearchHit[] = lines.map((query) => {
       const m = matchQueryToDealer(query, roster);
+      const isPhone = lastDigits(query).length >= 8 && !/\p{L}/u.test(query);
       return {
         id: uid(),
         query,
+        nameEn: m?.nameEn ?? (isPhone ? "" : query),
+        nameAr: m?.nameAr ?? "",
+        phone: m?.phone ?? (isPhone ? query : ""),
         matchDealershipId: m?.id ?? null,
-        confidence: m?.confidence ?? 0,
-        reason: m?.reason ?? "no_match",
         lat: null,
         lng: null,
         sourceUrl: null,
         note: "",
-      } as BulkSearchHit;
+      };
     });
     return { ok: true as const, hits, runsToday: 0, cap: 0, charged: 0 };
   });

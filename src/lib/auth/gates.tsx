@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Navigate } from "@tanstack/react-router";
 import { authEnabled, signOut } from "./client";
 import { useCurrentUser, useCurrentUserState } from "./use-current-user";
+import { useField } from "@/stores/field";
 
 /**
  * Auth state components — plain wrappers around `useCurrentUserState()`.
@@ -75,9 +76,18 @@ export function UserButton() {
           type="button"
           disabled={signingOut}
           onClick={() => {
+            // Unsynced saves live in this phone's queue; warn before leaving them.
+            const pending = useField.getState().pending;
+            if (
+              pending > 0 &&
+              !window.confirm(
+                `${pending} ${pending === 1 ? "save is" : "saves are"} still on this phone. Sign out anyway? They stay on the device.`,
+              )
+            ) {
+              return;
+            }
             setSigningOut(true);
             // Success navigates away; on failure re-enable so it can be retried.
-            if (useField.getState().pending > 0 && !window.confirm(`${useField.getState().pending} saves are still on this phone. Sign out anyway? They stay on the device.`)) { setSigningOut(false); return; }
             void signOut().catch(() => setSigningOut(false));
           }}
           className="cursor-pointer text-sm underline-offset-4 opacity-70 hover:underline disabled:cursor-wait disabled:no-underline"

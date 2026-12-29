@@ -1,7 +1,7 @@
 import type { Dealership, PhotoRecord, SurveyPayload, SurveyRecord } from "./types";
 import { STATUS_LABEL } from "./i18n";
 
-function csvEscape(v: unknown): string {
+export function csvEscape(v: unknown): string {
   const s = v == null ? "" : String(v);
   if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
@@ -191,6 +191,10 @@ export function downloadBlob(filename: string, mime: string, content: string) {
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Revoking in the same tick cancels the download on iOS Safari.
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

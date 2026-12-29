@@ -55,27 +55,41 @@ export type CurrentUserState = {
  * `authEnabled` is a module-level constant fixed at load, so the guarded hook
  * call keeps a stable hook order across every render of a given component.
  */
-export function useCurrentUserState(): CurrentUserState {
-  if (!authEnabled) return { user: DEV_USER, isPending: false };
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- authEnabled is constant for the app's lifetime
+function useDevUserState(): CurrentUserState {
+  return DEV_STATE;
+}
+
+function useSessionUserState(): CurrentUserState {
   const { data, isPending } = authClient.useSession();
   const raw = data?.user;
+  const id = raw?.id;
+  const name = raw?.name;
+  const email = raw?.email;
+  const image = raw?.image;
   return useMemo(
     () => ({
-      user: raw
+      user: id
         ? {
-            id: raw.id,
-            displayName: raw.name ?? null,
-            primaryEmail: raw.email ?? null,
-            profileImageUrl: raw.image ?? null,
+            id,
+            displayName: name ?? null,
+            primaryEmail: email ?? null,
+            profileImageUrl: image ?? null,
             isDevFallback: false,
           }
         : null,
       isPending,
     }),
-    [raw?.id, raw?.name, raw?.email, raw?.image, isPending],
+    [id, name, email, image, isPending],
   );
 }
+
+const DEV_STATE: CurrentUserState = { user: DEV_USER, isPending: false };
+
+// `authEnabled` is fixed at module load, so choosing the hook once here keeps
+// a stable hook order on every render without a conditional hook call.
+export const useCurrentUserState: () => CurrentUserState = authEnabled
+  ? useSessionUserState
+  : useDevUserState;
 
 /**
  * Convenience view of `useCurrentUserState().user` for display (e.g.

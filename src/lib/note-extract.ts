@@ -16,7 +16,7 @@ export function extractNoteProposals(text: string): NoteProposal[] {
   if (/finance available|تمويل/i.test(text)) out.push({ key: "financeAvailable", label: "Finance", value: "yes" });
   if (/new and used|جديد ومستعمل/i.test(text)) out.push({ key: "vehicleType", label: "Type", value: "mix" });
   else if (/used only|مستعمل/i.test(text)) out.push({ key: "vehicleType", label: "Type", value: "used_only" });
-  const brands = text.match(/(?:brands|ماركات)\s*[:\-]\s*([^\n]+)/i);
+  const brands = text.match(/(?:brands|ماركات)\s*[:-]\s*([^\n]+)/i);
   if (brands) out.push({ key: "mainBrands", label: "Brands", value: brands[1].trim() });
   const phone = text.match(/(?:\+966|0)?5\d{8}/);
   if (phone) out.push({ key: "phone", label: "Phone", value: phone[0] });
