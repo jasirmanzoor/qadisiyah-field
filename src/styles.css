@@ -608,3 +608,39 @@ html.kb-open main {
   padding-bottom: 0 !important;
 }
 
+
+/* Print / PDF: the CEO brief prints as a clean page without app chrome. */
+@media print {
+  header,
+  nav,
+  .qads-tabbar,
+  .ceo-actions {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .ceo-brief header {
+    display: flex !important;
+  }
+  .ceo-brief,
+  .ceo-brief * {
+    overflow: visible !important;
+  }
+  .ceo-brief article,
+  .ceo-brief section {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #ddd;
+  }
+  div[style*="--vvh"],
+  main {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+  }
+}

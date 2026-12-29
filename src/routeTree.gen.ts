@@ -10,11 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as FieldRouteImport } from './routes/field'
+import { Route as CeoRouteImport } from './routes/ceo'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as FieldRouteImport } from './routes/field'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OpsRouteImport } from './routes/ops'
-import { Route as CeoRouteImport } from './routes/ceo'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as SurveyIdRouteImport } from './routes/survey.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -24,14 +24,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FieldRoute = FieldRouteImport.update({
-  id: '/field',
-  path: '/field',
+const CeoRoute = CeoRouteImport.update({
+  id: '/ceo',
+  path: '/ceo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FieldRoute = FieldRouteImport.update({
+  id: '/field',
+  path: '/field',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -42,11 +47,6 @@ const LoginRoute = LoginRouteImport.update({
 const OpsRoute = OpsRouteImport.update({
   id: '/ops',
   path: '/ops',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CeoRoute = CeoRouteImport.update({
-  id: '/ceo',
-  path: '/ceo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResearchRoute = ResearchRouteImport.update({
@@ -67,22 +67,22 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/field': typeof FieldRoute
+  '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
-  '/ceo': typeof CeoRoute
   '/research': typeof ResearchRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/field': typeof FieldRoute
+  '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
-  '/ceo': typeof CeoRoute
   '/research': typeof ResearchRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -90,11 +90,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/field': typeof FieldRoute
+  '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
-  '/ceo': typeof CeoRoute
   '/research': typeof ResearchRoute
   '/survey/$id': typeof SurveyIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -103,8 +103,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/field'
+    | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -113,8 +114,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/field'
+    | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -123,8 +125,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/field'
+    | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -134,11 +137,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  FieldRoute: typeof FieldRoute
+  CeoRoute: typeof CeoRoute
   DashboardRoute: typeof DashboardRoute
+  FieldRoute: typeof FieldRoute
   LoginRoute: typeof LoginRoute
   OpsRoute: typeof OpsRoute
-  CeoRoute: typeof CeoRoute
   ResearchRoute: typeof ResearchRoute
   SurveyIdRoute: typeof SurveyIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -153,11 +156,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/field': {
-      id: '/field'
-      path: '/field'
-      fullPath: '/field'
-      preLoaderRoute: typeof FieldRouteImport
+    '/ceo': {
+      id: '/ceo'
+      path: '/ceo'
+      fullPath: '/ceo'
+      preLoaderRoute: typeof CeoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -165,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/field': {
+      id: '/field'
+      path: '/field'
+      fullPath: '/field'
+      preLoaderRoute: typeof FieldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -179,13 +189,6 @@ declare module '@tanstack/react-router' {
       path: '/ops'
       fullPath: '/ops'
       preLoaderRoute: typeof OpsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ceo': {
-      id: '/ceo'
-      path: '/ceo'
-      fullPath: '/ceo'
-      preLoaderRoute: typeof CeoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/research': {
@@ -214,11 +217,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  FieldRoute: FieldRoute,
+  CeoRoute: CeoRoute,
   DashboardRoute: DashboardRoute,
+  FieldRoute: FieldRoute,
   LoginRoute: LoginRoute,
   OpsRoute: OpsRoute,
-  CeoRoute: CeoRoute,
   ResearchRoute: ResearchRoute,
   SurveyIdRoute: SurveyIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

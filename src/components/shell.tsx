@@ -139,6 +139,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ] as const;
 
   const isSurvey = pathname.startsWith("/survey");
+  const isActive = (to: string) =>
+    to === "/" ? pathname === "/" : pathname.startsWith(to) || (to === "/dashboard" && pathname.startsWith("/ceo"));
 
   return (
     <div
@@ -160,6 +162,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
             onClick={() => setSyncOpen(true)}
             title={lastError || (gpsError ? t.usingCenter : undefined)}
+            aria-label={
+              !online ? t.offline : pending > 0 ? `${pending} ${lang === "ar" ? "بانتظار المزامنة" : "waiting to sync"}` : t.synced
+            }
           >
             {!online ? t.offline : pending > 0 ? `${pending}` : t.synced}
           </button>
@@ -175,6 +180,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             className="min-h-11 rounded-xl px-2 text-xs font-semibold text-muted"
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
+            aria-label={lang === "en" ? "العربية" : "English"}
+            lang={lang === "en" ? "ar" : "en"}
           >
             {lang === "en" ? "ع" : "EN"}
           </button>
@@ -189,20 +196,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-h-0 min-w-0 flex-1">
       {isSurvey ? null : (
-      <nav className="hidden w-[4.75rem] shrink-0 flex-col border-r border-border/80 bg-surface lg:flex">
+      <nav
+        aria-label={lang === "ar" ? "التنقل الرئيسي" : "Main"}
+        className="hidden w-[4.75rem] shrink-0 flex-col items-stretch gap-1 border-r border-border/80 bg-surface px-1.5 py-3 lg:flex"
+      >
         {nav.map((item) => {
-          const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+          const active = isActive(item.to);
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
               to={item.to}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                active ? "text-primary" : "text-muted",
+                "flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                active ? "bg-primary/10 text-primary" : "text-muted hover:bg-surface-2 hover:text-fg",
               )}
             >
-              <Icon className="size-5" />
+              <Icon className="size-5" aria-hidden />
               {item.label}
             </Link>
           );
@@ -223,20 +235,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {isSurvey ? null : (
-      <nav className="qads-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border/80 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav
+        aria-label={lang === "ar" ? "التنقل الرئيسي" : "Main"}
+        className="qads-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border/80 bg-surface/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
         {nav.map((item) => {
-          const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+          const active = isActive(item.to);
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
               to={item.to}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
                 active ? "text-primary" : "text-muted",
               )}
             >
-              <Icon className="size-5" />
+              <Icon className="size-5" aria-hidden />
               {item.label}
             </Link>
           );

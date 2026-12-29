@@ -19,7 +19,8 @@ import { formatNumber, formatPct, formatSar, formatSarCompact } from "@/lib/util
 import { useField, surveyFor } from "@/stores/field";
 import { displaySurvey } from "@/components/map/map-notes";
 import { usePrefs } from "@/stores/prefs";
-import { RefreshCw } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Presentation, RefreshCw } from "lucide-react";
 import { lazy, Suspense, useMemo, useState } from "react";
 
 const MapCanvas = lazy(() => import("../map/map-canvas").then((m) => ({ default: m.MapCanvas })));
@@ -62,16 +63,36 @@ export function DashboardPage() {
     return { pins: snapshot.dealerships.length, surveyed, deep };
   }, [snapshot]);
 
+  // The engine reads the same merged record the map sheet shows: walked-census
+  // figures plus anything filed since. Source tags keep "observed only" honest.
+  const engineSnapshot = useMemo(() => {
+    const surveys = snapshot.dealerships.flatMap((d) => {
+      const live = surveyFor(snapshot, d.id);
+      const payload = displaySurvey(d, live?.payload);
+      if (!payload) return [];
+      return [
+        {
+          id: live?.id ?? `census:${d.id}`,
+          dealershipId: d.id,
+          payload,
+          step: live?.step ?? 0,
+          updatedAt: live?.updatedAt ?? d.updatedAt,
+        },
+      ];
+    });
+    return { ...snapshot, surveys };
+  }, [snapshot]);
+
   const engine = useMemo(
     () =>
-      runEngine(snapshot, {
+      runEngine(engineSnapshot, {
         observedOnly,
         capturePct: capture,
         takePct: take,
         approvalPct: approval,
         lang,
       }),
-    [snapshot, observedOnly, capture, take, approval, lang],
+    [engineSnapshot, observedOnly, capture, take, approval, lang],
   );
 
   const ranked = useMemo(
@@ -122,13 +143,23 @@ export function DashboardPage() {
           <h1 className="text-xl font-semibold tracking-tight">{t.dashboard}</h1>
           <p className="text-xs text-muted">{market === "shifa" ? t.engineSubShifa : t.engineSub}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setObservedOnly((v) => !v)}
-          className="min-h-10 shrink-0 rounded-full bg-surface px-3 text-xs font-semibold shadow-[var(--shadow-border)]"
-        >
-          {observedOnly ? t.observedOnly : t.disclosedFigures}
-        </button>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <Link
+            to="/ceo"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-semibold shadow-[var(--shadow-border)]"
+          >
+            <Presentation className="size-3.5" aria-hidden />
+            {lang === "ar" ? "ملخص الإدارة" : "CEO brief"}
+          </Link>
+          <button
+            type="button"
+            aria-pressed={observedOnly}
+            onClick={() => setObservedOnly((v) => !v)}
+            className="min-h-10 shrink-0 rounded-full bg-surface px-3 text-xs font-semibold shadow-[var(--shadow-border)]"
+          >
+            {observedOnly ? t.observedOnly : t.disclosedFigures}
+          </button>
+        </div>
       </div>
       <div className="grid grid-cols-3 gap-2">
         <StatCard label={t.pinsEstablished} value={formatNumber(coverage.pins)} />
