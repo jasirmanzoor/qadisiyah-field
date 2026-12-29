@@ -50,7 +50,7 @@ function Pinned({ at, show, title, sub, big, dx = 0, dy = -58 }: { at: { x: numb
   );
 }
 
-export const Film: React.FC<{ samples: number }> = ({ samples }) => {
+export const Film: React.FC<{ shutter: boolean }> = ({ shutter }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -70,9 +70,9 @@ export const Film: React.FC<{ samples: number }> = ({ samples }) => {
   }, [width, height]);
   useLayoutEffect(() => {
     if (!world) return;
-    world.draw(frame, fps, samples);
+    world.draw(frame, fps, shutter);
     continueRender(handle);
-  }, [world, frame, fps, samples, handle]);
+  }, [world, frame, fps, shutter, handle]);
 
   const t = frame / fps;
   const q = world?.project(t, Q.clone().setY(0.2)) ?? { x: 0, y: 0 };

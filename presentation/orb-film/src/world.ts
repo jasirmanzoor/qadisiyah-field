@@ -394,14 +394,19 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
   }
 
   return {
-    draw(frame: number, fps: number, samples: number) {
+    draw(frame: number, fps: number, shutter: boolean) {
+      const now = frame / fps;
+      // Photographs stay legible under a 72-degree shutter; elsewhere 180. Fast moves take more samples so edges smear, not strobe.
+      const photo = span(now, 8.0, 8.8) * (1 - span(now, 13.3, 14.0));
+      const open = 0.5 - 0.3 * photo;
+      const samples = !shutter ? 1 : now < 4.7 ? 4 : now < 6.8 ? 6 : now < 18 ? 10 : 4;
       renderer.setRenderTarget(sum);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
       addMat.uniforms.uW.value = 1 / samples;
       for (let i = 0; i < samples; i++) {
-        // A 180-degree shutter, centred on the frame.
-        sample(Math.max(0, (frame + (samples > 1 ? ((i + 0.5) / samples - 0.5) * 0.5 : 0)) / fps));
+        // Shutter centred on the frame.
+        sample(Math.max(0, (frame + (samples > 1 ? ((i + 0.5) / samples - 0.5) * open : 0)) / fps));
         renderer.setRenderTarget(sum);
         renderer.render(addScene, quadCam);
       }
