@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CeoRouteImport } from './routes/ceo'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as FieldRouteImport } from './routes/field'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as ResearchRouteImport } from './routes/research'
@@ -31,6 +32,11 @@ const CeoRoute = CeoRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FieldRoute = FieldRouteImport.update({
+  id: '/field',
+  path: '/field',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ceo': typeof CeoRoute
   '/dashboard': typeof DashboardRoute
+  '/field': typeof FieldRoute
   '/login': typeof LoginRoute
   '/ops': typeof OpsRoute
   '/research': typeof ResearchRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ceo'
     | '/dashboard'
+    | '/field'
     | '/login'
     | '/ops'
     | '/research'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CeoRoute: typeof CeoRoute
   DashboardRoute: typeof DashboardRoute
+  FieldRoute: typeof FieldRoute
   LoginRoute: typeof LoginRoute
   OpsRoute: typeof OpsRoute
   ResearchRoute: typeof ResearchRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/field': {
+      id: '/field'
+      path: '/field'
+      fullPath: '/field'
+      preLoaderRoute: typeof FieldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CeoRoute: CeoRoute,
   DashboardRoute: DashboardRoute,
+  FieldRoute: FieldRoute,
   LoginRoute: LoginRoute,
   OpsRoute: OpsRoute,
   ResearchRoute: ResearchRoute,

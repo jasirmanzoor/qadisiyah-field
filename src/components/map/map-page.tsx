@@ -5,7 +5,8 @@ import { dealersInMarket, dealerMarket, dualPartner, isDualLocation } from "@/li
 import { buildExcelXml, downloadBlob } from "@/lib/export";
 import { isDeepDived, isSurveyedShowroom } from "@/lib/survey-schema";
 import { cn, uid } from "@/lib/utils";
-import type { Dealership } from "@/lib/types";
+import type { Dealership, VisitStatus } from "@/lib/types";
+import { VISIT_STATUSES } from "@/lib/types";
 import { AiSurveySheet } from "@/components/ai/ai-survey-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -16,16 +17,108 @@ import { haptic } from "@/lib/haptics";
 import { useHeading } from "@/lib/use-heading";
 import { useVoiceInput } from "@/lib/use-voice";
 import { usePrefs } from "@/stores/prefs";
+import { facadePhotosFor } from "@/lib/facade-photos";
 import { SHIFA_CORRIDOR_ORDER, shifaCorridor } from "@/lib/shifa-seed";
 import { MapPinPlus, LocateFixed, Route as RouteIcon, Satellite, Map as MapIcon, Search, X, List as ListIcon, ChevronRight, FileSpreadsheet, Navigation, Command as CommandIcon, Mic } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { MapFocus } from "./map-canvas";
 import { IconTool, ListSheet, DealerRow } from "./map-widgets";
 import { DealerSheet } from "./dealer-sheet";
-import { displaySurvey } from "./map-notes";
+import { displaySurvey, parseCoords, parseStandardNote, standardNoteText } from "./map-notes";
 
 const MapCanvas = lazy(() => import("./map-canvas").then((m) => ({ default: m.MapCanvas })));
 type FilterId = "all" | "surveyed" | "unvisited" | "partial" | "deep" | "needsGps" | "noPhone" | "closed" | "authorised" | "trained" | "induction" | "dual";
+type EditDraft = {
+  nameEn: string;
+  nameAr: string;
+  phone: string;
+  street: string;
+  status: VisitStatus;
+  lat: string;
+  lng: string;
+  notes: string;
+  inventory: string;
+  size: string;
+  price: string;
+};
+
+function numberOrNull(raw: string): number | null {
+  const value = Number(raw.replace(/,/g, "").trim());
+  return raw.trim() && Number.isFinite(value) ? value : null;
+}
+
+function lineValue(notes: string, label: string): string | null {
+  const match = notes.match(new RegExp(`^${label}\\s*:\\s*(.*)$`, "im"));
+  return match ? match[1].trim() : null;
+}
+
+function writeNoteLine(notes: string, label: string, value: string): string {
+  const pattern = new RegExp(`^(${label}\\s*:\\s*).*$`, "im");
+  if (pattern.test(notes)) return notes.replace(pattern, `$1${value}`);
+  return `${notes.trim()}\n${label}: ${value}`.trim();
+}
+
+function applyNoteText(notes: string, draft: EditDraft): EditDraft {
+  const parsed = parseStandardNote(notes);
+  const inventoryLine = lineValue(notes, "Total cars in inventory");
+  const sizeLine = lineValue(notes, "Showroom size");
+  const priceLine = lineValue(notes, "ASP");
+  return {
+    ...draft,
+    notes,
+    nameEn: parsed.nameEn || draft.nameEn,
+    nameAr: parsed.nameAr || draft.nameAr,
+    lat: parsed.coords ? String(parsed.coords.lat) : draft.lat,
+    lng: parsed.coords ? String(parsed.coords.lng) : draft.lng,
+    inventory: inventoryLine != null ? (parsed.patch.inventoryUnits != null ? String(parsed.patch.inventoryUnits) : "") : draft.inventory,
+    size: sizeLine != null ? (parsed.patch.showroomSizeSqm != null ? String(parsed.patch.showroomSizeSqm) : "") : draft.size,
+    price: priceLine != null ? (parsed.patch.avgSellingPriceSar != null ? String(parsed.patch.avgSellingPriceSar) : "") : draft.price,
+  };
+}
+
+function notesFromDraft(draft: EditDraft): string {
+  let notes = draft.notes;
+  notes = writeNoteLine(notes, "Showroom name", [draft.nameEn.trim(), draft.nameAr.trim()].filter(Boolean).join(" | "));
+  const coords = parseCoords(draft.lat, draft.lng);
+  if (coords) notes = writeNoteLine(notes, "Location", `${coords.lat}, ${coords.lng}`);
+  notes = writeNoteLine(notes, "Showroom size", draft.size.trim() ? `${draft.size.trim()} mtrs` : "");
+  notes = writeNoteLine(notes, "Total cars in inventory", draft.inventory.trim());
+  notes = writeNoteLine(notes, "ASP", draft.price.trim());
+  return notes;
+}
+
+const EDIT_SESSION_KEY = "qads-showroom-edit";
+type EditTab = "notes" | "details" | "place";
+type EditSession = { id: string; tab: EditTab; draft: EditDraft };
+
+function readEditSession(): EditSession | null {
+  try {
+    const raw = sessionStorage.getItem(EDIT_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as EditSession;
+    if (!parsed?.id || !parsed.draft || typeof parsed.draft.notes !== "string") return null;
+    if (parsed.tab !== "notes" && parsed.tab !== "details" && parsed.tab !== "place") parsed.tab = "notes";
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeEditSession(session: EditSession) {
+  try {
+    sessionStorage.setItem(EDIT_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    /* private mode / quota — the open editor still holds the draft in memory */
+  }
+}
+
+function clearEditSession() {
+  try {
+    sessionStorage.removeItem(EDIT_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 const NEAR_LIMIT = 12;
 
 function requestStandingFix(done?: (ok: boolean) => void) {
@@ -102,6 +195,24 @@ export function MapPage() {
   const [listMode, setListMode] = useState(false);
   const [editingCoords, setEditingCoords] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTab, setEditTab] = useState<EditTab>("notes");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [editDraft, setEditDraft] = useState({
+    nameEn: "",
+    nameAr: "",
+    phone: "",
+    street: "",
+    status: "not_visited" as VisitStatus,
+    lat: "",
+    lng: "",
+    notes: "",
+    inventory: "",
+    size: "",
+    price: "",
+  });
 
   useEffect(() => {
     setCluster(null); setNearMe(false); setRouteIds([]); setFilter("all"); setSearch("");
@@ -141,6 +252,25 @@ export function MapPage() {
   }, [mapAction]); // eslint-disable-line react-hooks/exhaustive-deps
   const compass = useHeading();
   const voice = useVoiceInput(lang, (text) => setSearch(text));
+  const editRestored = useRef(false);
+  useEffect(() => {
+    if (editRestored.current) return;
+    editRestored.current = true;
+    const saved = readEditSession();
+    if (!saved) return;
+    const dealer = useField.getState().snapshot.dealerships.find((d) => d.id === saved.id);
+    if (!dealer || dealer.flags.hidden) {
+      clearEditSession();
+      return;
+    }
+    setEditId(saved.id);
+    setEditTab(saved.tab);
+    setEditDraft(saved.draft);
+  }, []);
+  useEffect(() => {
+    if (!editId) return;
+    writeEditSession({ id: editId, tab: editTab, draft: editDraft });
+  }, [editId, editTab, editDraft]);
 
   const surveyByDealer = useMemo(() => {
     const live = new Map<string, (typeof snapshot.surveys)[number]["payload"]>();
@@ -488,6 +618,122 @@ export function MapPage() {
     const nxt = rest.length ? rest.reduce((best, d) => (haversineM(origin, d) < haversineM(origin, best) ? d : best)) : null;
     if (nxt) pickDealer(nxt.id); else setSelectedId(null);
   }
+  function closeEdit() {
+    clearEditSession();
+    setEditSaving(false);
+    setEditError("");
+    setEditId(null);
+  }
+  function openEdit(dealer: Dealership) {
+    setDeleteId(null);
+    setEditError("");
+    setEditSaving(false);
+    setEditId(dealer.id);
+    setEditTab("notes");
+    const kept = readEditSession();
+    if (kept && kept.id === dealer.id) {
+      setEditDraft(kept.draft);
+      setEditTab(kept.tab);
+      return;
+    }
+    const survey = displaySurvey(dealer, surveyFor(useField.getState().snapshot, dealer.id)?.payload);
+    const notes = standardNoteText(dealer, survey);
+    setEditDraft(applyNoteText(notes, {
+      nameEn: dealer.nameEn,
+      nameAr: dealer.nameAr,
+      phone: dealer.listedPhone,
+      street: dealer.flags.street ?? "",
+      status: dealer.status,
+      lat: Number.isFinite(dealer.lat) ? String(dealer.lat) : "",
+      lng: Number.isFinite(dealer.lng) ? String(dealer.lng) : "",
+      notes,
+      inventory: survey?.inventoryUnits != null ? String(survey.inventoryUnits) : "",
+      size: survey?.showroomSizeSqm != null ? String(survey.showroomSizeSqm) : "",
+      price: survey?.avgSellingPriceSar != null ? String(survey.avgSellingPriceSar) : "",
+    }));
+  }
+  async function saveEdit() {
+    if (!editId || editSaving) return;
+    const prev = useField.getState().snapshot.dealerships.find((d) => d.id === editId);
+    if (!prev) {
+      setEditError(lang === "ar" ? "المعرض غير موجود" : "Showroom is no longer on this list");
+      return;
+    }
+    setEditSaving(true);
+    setEditError("");
+    try {
+      const notes = notesFromDraft(editDraft);
+      const draft = applyNoteText(notes, { ...editDraft, notes });
+      const parsed = parseStandardNote(draft.notes);
+      const nameEn = draft.nameEn.trim() || prev.nameEn;
+      const coords = parsed.coords ?? parseCoords(draft.lat, draft.lng);
+      const moved = Boolean(coords && (coords.lat !== prev.lat || coords.lng !== prev.lng));
+      await upsertDealer({
+        ...prev,
+        nameEn,
+        nameAr: draft.nameAr.trim(),
+        listedPhone: draft.phone.trim(),
+        status: draft.status,
+        lat: coords?.lat ?? prev.lat,
+        lng: coords?.lng ?? prev.lng,
+        flags: {
+          ...prev.flags,
+          street: draft.street.trim() || prev.flags.street,
+          ...(moved && coords
+            ? {
+                needsGps: false,
+                gpsSource: "manual_pin" as const,
+                gpsStatus: "confirmed" as const,
+                gpsTimestamp: new Date().toISOString(),
+                mapsUrl: `https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
+              }
+            : {}),
+        },
+        updatedAt: new Date().toISOString(),
+      });
+      const inventory = numberOrNull(draft.inventory);
+      const size = numberOrNull(draft.size);
+      const price = numberOrNull(draft.price);
+      await patchSurvey(
+        editId,
+        {
+          ...parsed.patch,
+          notes: draft.notes,
+          visitStatus: draft.status,
+          inventoryUnits: inventory,
+          showroomSizeSqm: size,
+          avgSellingPriceSar: price,
+        },
+        0,
+        draft.status,
+      );
+      clearEditSession();
+      setEditId(null);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : (lang === "ar" ? "تعذر الحفظ" : "Could not save"));
+    } finally {
+      setEditSaving(false);
+    }
+  }
+  async function deleteShowroom(id: string) {
+    const all = useField.getState().snapshot.dealerships;
+    const prev = all.find((d) => d.id === id);
+    if (!prev) return;
+    const sd = prev.flags.sdId;
+    const now = new Date().toISOString();
+    const targets = all.filter((d) => d.id === id || (sd && d.flags.sdId === sd));
+    for (const row of targets) {
+      await upsertDealer({
+        ...row,
+        flags: { ...row.flags, hidden: true },
+        updatedAt: now,
+      });
+    }
+    if (selectedId === id || (sd && all.some((d) => d.id === selectedId && d.flags.sdId === sd))) setSelectedId(null);
+    setDeleteId(null);
+    clearEditSession();
+    setEditId(null);
+  }
   const qadisiyahFilters: { id: FilterId; label: string; count: number }[] = [
     { id: "dual", label: t.bothMarkets, count: counts.dual },
     { id: "unvisited", label: t.unvisited, count: counts.unvisited }, { id: "partial", label: t.partialFilter, count: counts.partial },
@@ -582,13 +828,27 @@ export function MapPage() {
                 {listRows.length === 0 ? (
                   <div className="px-3 py-6"><p className="text-sm text-muted">{t.noShowroomMatch}</p><Button data-add="1" size="sm" className="mt-3 w-full" onClick={() => openAdd(search)}><MapPinPlus className="size-4" />{t.addThisLot}</Button></div>
                 ) : listGroups ? listGroups.map((g) => (
-                  <div key={g.key}><p className="sticky top-0 z-10 bg-surface px-3 py-1.5 text-xs font-semibold text-muted">{g.key}<span className="ms-1.5 tabular-nums opacity-80">{g.items.length}</span></p>{g.items.map((d) => <DealerRow key={d.id} dealer={d} lang={lang} dual={dualIds.has(d.id)} selected={d.id === selectedId} meta={rowMeta(d)} subtitle={[d.flags.sdId, dualIds.has(d.id) ? t.bothMarkets : null, hasPin(d) ? STATUS_LABEL[lang][d.status] : t.noPin].filter(Boolean).join(" · ")} onClick={() => pickDealer(d.id)} />)}</div>
-                )) : listRows.map((d) => <DealerRow key={d.id} dealer={d} lang={lang} dual={dualIds.has(d.id)} selected={d.id === selectedId} meta={rowMeta(d)} subtitle={[d.flags.sdId, dualIds.has(d.id) ? t.bothMarkets : null, hasPin(d) ? STATUS_LABEL[lang][d.status] : t.noPin].filter(Boolean).join(" · ")} onClick={() => pickDealer(d.id)} />)}
+                  <div key={g.key}><p className="sticky top-0 z-10 bg-surface px-3 py-1.5 text-xs font-semibold text-muted">{g.key}<span className="ms-1.5 tabular-nums opacity-80">{g.items.length}</span></p>{g.items.map((d) => <DealerRow key={d.id} dealer={d} lang={lang} dual={dualIds.has(d.id)} selected={d.id === selectedId} meta={rowMeta(d)} subtitle={[d.flags.sdId, dualIds.has(d.id) ? t.bothMarkets : null, hasPin(d) ? STATUS_LABEL[lang][d.status] : t.noPin].filter(Boolean).join(" · ")} onClick={() => pickDealer(d.id)} onEdit={() => openEdit(d)} onDelete={() => { setEditId(null); setDeleteId(d.id); }} />)}</div>
+                )) : listRows.map((d) => <DealerRow key={d.id} dealer={d} lang={lang} dual={dualIds.has(d.id)} selected={d.id === selectedId} meta={rowMeta(d)} subtitle={[d.flags.sdId, dualIds.has(d.id) ? t.bothMarkets : null, hasPin(d) ? STATUS_LABEL[lang][d.status] : t.noPin].filter(Boolean).join(" · ")} onClick={() => pickDealer(d.id)} onEdit={() => openEdit(d)} onDelete={() => { setEditId(null); setDeleteId(d.id); }} />)}
               </div>
               <div className="border-t border-border px-3 py-2">
-                <button type="button" onClick={exportListExcel} disabled={listRows.length === 0} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-fg disabled:opacity-40">
-                  <FileSpreadsheet className="size-4" />{t.exportExcel}<span className="tabular-nums opacity-80">{listRows.length}</span>
-                </button>
+                {deleteId ? (
+                  <div className="mb-2">
+                    <p className="text-xs text-muted">{lang === "ar" ? "حذف هذا المعرض من القائمة؟" : "Delete this showroom from the list?"}</p>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                      <button type="button" onClick={() => void deleteShowroom(deleteId)} className="min-h-10 rounded-lg bg-danger text-sm font-semibold text-white">{lang === "ar" ? "حذف" : "Delete"}</button>
+                      <button type="button" onClick={() => setDeleteId(null)} className="min-h-10 rounded-lg bg-surface-2 text-sm font-semibold">{t.cancel}</button>
+                    </div>
+                  </div>
+                ) : null}
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-add="1" onClick={() => openAdd()} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-surface-2 px-3 text-sm font-semibold">
+                    <MapPinPlus className="size-4" />{t.addDealer}
+                  </button>
+                  <button type="button" onClick={exportListExcel} disabled={listRows.length === 0} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-fg disabled:opacity-40">
+                    <FileSpreadsheet className="size-4" />{t.exportExcel}<span className="tabular-nums opacity-80">{listRows.length}</span>
+                  </button>
+                </div>
               </div>
             </div>
           ) : null}
@@ -627,7 +887,7 @@ export function MapPage() {
           distance={haversineM(origin, selected)}
           source={survey?.volumeFiguresAre}
           survey={survey}
-          photos={snapshot.photos.filter((p) => p.dealershipId === selected.id)}
+          photos={[...facadePhotosFor(selected), ...snapshot.photos.filter((p) => p.dealershipId === selected.id)]}
           canPinGps={Boolean(gps && !gpsError)}
           editingCoords={editingCoords}
           gps={gps && !gpsError ? gps : null}
@@ -698,6 +958,75 @@ export function MapPage() {
         </div>
       ) : null}
       </div>
+      ) : null}
+      {editId ? (
+        <form
+          className="qads-edit absolute inset-0 z-50 flex flex-col bg-bg"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void saveEdit();
+          }}
+        >
+          <div className="flex shrink-0 items-center gap-2 border-b border-border px-2 py-1.5">
+            <button type="button" onClick={closeEdit} className="min-h-11 shrink-0 rounded-xl px-2.5 text-sm font-semibold text-muted">{t.cancel}</button>
+            <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold">{lang === "ar" ? "تعديل المعرض" : "Edit showroom"}</p>
+            <button type="submit" disabled={editSaving} className="min-h-11 shrink-0 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-fg disabled:opacity-60">
+              {editSaving ? (lang === "ar" ? "يحفظ…" : "Saving…") : t.save}
+            </button>
+          </div>
+          {editError ? <p className="shrink-0 px-3 pt-2 text-xs font-medium text-danger">{editError}</p> : null}
+          <div className="flex shrink-0 gap-1 px-3 py-2">
+            {([
+              ["notes", lang === "ar" ? "ملاحظات" : "Notes"],
+              ["details", lang === "ar" ? "البيانات" : "Details"],
+              ["place", lang === "ar" ? "الموقع" : "Location"],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setEditTab(id)}
+                className={cn("min-h-10 flex-1 rounded-xl px-2 text-sm font-semibold", editTab === id ? "bg-primary text-primary-fg" : "bg-surface-2 text-muted")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {editTab === "notes" ? (
+            <textarea
+              key={editId}
+              className="min-h-0 w-full flex-1 resize-none bg-surface-2 px-3 py-3 text-base leading-6 outline-none"
+              value={editDraft.notes}
+              onChange={(event) => setEditDraft((draft) => applyNoteText(event.target.value, draft))}
+              aria-label={lang === "ar" ? "ملاحظات" : "Notes"}
+              autoCapitalize="sentences"
+              spellCheck={false}
+            />
+          ) : (
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+              {editTab === "details" ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.nameEn} onChange={(event) => setEditDraft((draft) => ({ ...draft, nameEn: event.target.value }))} placeholder={t.name} aria-label={t.name} />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" dir="rtl" value={editDraft.nameAr} onChange={(event) => setEditDraft((draft) => ({ ...draft, nameAr: event.target.value }))} placeholder={lang === "ar" ? "الاسم العربي" : "Arabic name"} aria-label={lang === "ar" ? "الاسم العربي" : "Arabic name"} />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.phone} onChange={(event) => setEditDraft((draft) => ({ ...draft, phone: event.target.value }))} placeholder={t.phone} aria-label={t.phone} inputMode="tel" />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.street} onChange={(event) => setEditDraft((draft) => ({ ...draft, street: event.target.value }))} placeholder={lang === "ar" ? "الشارع" : "Street"} aria-label={lang === "ar" ? "الشارع" : "Street"} />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.inventory} onChange={(event) => setEditDraft((draft) => ({ ...draft, inventory: event.target.value }))} placeholder={lang === "ar" ? "المخزون" : "Inventory"} aria-label={lang === "ar" ? "المخزون" : "Inventory"} inputMode="numeric" />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.size} onChange={(event) => setEditDraft((draft) => ({ ...draft, size: event.target.value }))} placeholder={lang === "ar" ? "المساحة م٢" : "Size m²"} aria-label={lang === "ar" ? "المساحة" : "Size"} inputMode="decimal" />
+                  <input className="col-span-2 min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.price} onChange={(event) => setEditDraft((draft) => ({ ...draft, price: event.target.value }))} placeholder={lang === "ar" ? "متوسط السعر" : "Avg price SAR"} aria-label={lang === "ar" ? "متوسط السعر" : "Avg price"} inputMode="numeric" />
+                  <select className="col-span-2 min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.status} onChange={(event) => setEditDraft((draft) => ({ ...draft, status: event.target.value as VisitStatus }))} aria-label={t.status}>
+                    {VISIT_STATUSES.map((status) => (
+                      <option key={status} value={status}>{STATUS_LABEL[lang][status] ?? status}</option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.lat} onChange={(event) => setEditDraft((draft) => ({ ...draft, lat: event.target.value }))} placeholder={lang === "ar" ? "خط العرض" : "Latitude"} aria-label={lang === "ar" ? "خط العرض" : "Latitude"} inputMode="decimal" />
+                  <input className="min-h-11 rounded-xl bg-surface-2 px-3 text-base" value={editDraft.lng} onChange={(event) => setEditDraft((draft) => ({ ...draft, lng: event.target.value }))} placeholder={lang === "ar" ? "خط الطول" : "Longitude"} aria-label={lang === "ar" ? "خط الطول" : "Longitude"} inputMode="decimal" />
+                </div>
+              )}
+            </div>
+          )}
+        </form>
       ) : null}
       {aiAdding ? <AiSurveySheet mode="new" dealershipId={null} onClose={() => setAiAdding(false)} onSaved={(id) => { setAiAdding(false); void navigate({ to: "/survey/$id", params: { id } }); }} /> : null}
     </div>

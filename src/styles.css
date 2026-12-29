@@ -100,8 +100,8 @@ html.dark {
   }
   body {
     margin: 0;
-    height: 100dvh;
-    min-height: 100dvh;
+    height: var(--vvh, 100dvh);
+    min-height: var(--vvh, 100dvh);
     max-width: 100%;
     overflow: hidden;
     background: var(--bg);
@@ -645,3 +645,73 @@ html.dark {
     radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 60%),
     var(--surface);
 }
+.tour-glass {
+  background: var(--glass);
+  border: 1px solid color-mix(in oklab, var(--gold) 28%, var(--border));
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(18px);
+}
+.tour-vignette {
+  pointer-events: none;
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--bg) 72%, transparent), transparent 32%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--bg) 40%, transparent), transparent 18%);
+}
+.tour-map.leaflet-container {
+  z-index: 0;
+  background: #10120e;
+  font-family: var(--font-sans);
+}
+.tour-pin,
+.tour-dot {
+  box-sizing: border-box;
+  border: 2px solid #f6f5f0;
+  border-radius: 999px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.tour-pin {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #14170f;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tour-dot {
+  width: 100%;
+  height: 100%;
+}
+.tour-pin.is-on,
+.tour-dot.is-on {
+  outline: 3px solid var(--gold);
+}
+.tour-map .leaflet-bottom.leaflet-right {
+  margin-bottom: 4.5rem;
+}
+
+/* iOS zooms the page when a focused control is under 16px, then zooms back
+   on blur. That pan is what made the field screen refuse to sit still. */
+@media (max-width: 1023px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.qads-edit {
+  animation: none;
+  transform: none;
+  overscroll-behavior: none;
+}
+
+html.kb-open .qads-tabbar {
+  display: none;
+}
+
+html.kb-open main {
+  padding-bottom: 0 !important;
+}
+
