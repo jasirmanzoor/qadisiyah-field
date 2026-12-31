@@ -7,18 +7,18 @@ import { DISC, groupTop, rowAt, S, SHEET } from "./stage";
 import { CUE, lin, RING_STEPS, span } from "./timeline";
 import { createWorld, KAFD, Q, type World } from "./world";
 
-const css = `
+export const css = `
 @font-face{font-family:Inter;font-weight:400;src:url(${staticFile("fonts/it400.ttf")})}
 @font-face{font-family:Inter;font-weight:500;src:url(${staticFile("fonts/it500.ttf")})}
 @font-face{font-family:Inter;font-weight:600;src:url(${staticFile("fonts/it600.ttf")})}`;
-const PALE = "#e8f0ff";
-const DIM = "#8ea3cc";
-const num = (v: number) => Math.round(v).toLocaleString("en-US");
+export const PALE = "#e8f0ff";
+export const DIM = "#8ea3cc";
+export const num = (v: number) => Math.round(v).toLocaleString("en-US");
 const useT = () => useCurrentFrame() / useVideoConfig().fps;
 
-type Break = [text: string, from: number, to: number];
+export type Break = [text: string, from: number, to: number];
 /** Words rise as they are spoken. */
-function Spoken({ breaks, size, style, out }: { breaks: Break[]; size: number; style?: React.CSSProperties; out: [number, number] }) {
+export function Spoken({ breaks, size, style, out }: { breaks: Break[]; size: number; style?: React.CSSProperties; out: [number, number] }) {
   const t = useT();
   if (t < breaks[0]![1] - 0.2 || t > out[1]) return null;
   const leave = span(t, ...out);
@@ -43,7 +43,7 @@ function Spoken({ breaks, size, style, out }: { breaks: Break[]; size: number; s
   );
 }
 
-function Pinned({ at, show, title, sub, dx = 0, dy = -58, size = 54 }: { at: { x: number; y: number }; show: number; title: string; sub?: React.ReactNode; dx?: number; dy?: number; size?: number }) {
+export function Pinned({ at, show, title, sub, dx = 0, dy = -58, size = 54 }: { at: { x: number; y: number }; show: number; title: string; sub?: React.ReactNode; dx?: number; dy?: number; size?: number }) {
   if (show <= 0) return null;
   return (
     <div style={{ position: "absolute", left: at.x + dx, top: at.y + dy, transform: `translateY(-100%) translateY(${(1 - show) * 18}px)`, opacity: show, color: PALE, whiteSpace: "nowrap" }}>
@@ -54,7 +54,7 @@ function Pinned({ at, show, title, sub, dx = 0, dy = -58, size = 54 }: { at: { x
 }
 
 /** A figure and what it counts. */
-function Figure({ show, value, label, note, style, size = 208 }: { show: [number, number, number, number]; value: string; label: React.ReactNode; note?: React.ReactNode; style?: React.CSSProperties; size?: number }) {
+export function Figure({ show, value, label, note, style, size = 208 }: { show: [number, number, number, number]; value: string; label: React.ReactNode; note?: React.ReactNode; style?: React.CSSProperties; size?: number }) {
   const t = useT();
   const k = span(t, show[0], show[1]), leave = span(t, show[2], show[3]);
   if (k <= 0 || leave >= 1) return null;

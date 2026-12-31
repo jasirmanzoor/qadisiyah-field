@@ -48,9 +48,19 @@ const MOVES: Move[] = [
   { at: [120.3, 121.6], to: "gone", w: 0.6 },
 ];
 
+/** The ad's own rearrangements, on the ad's clock. */
+const AD_MOVES: Move[] = [
+  { at: [10.8, 12.8], to: "map", w: 0.8 },
+  { at: [13.4, 15.4], to: "lot", w: 0.9, lift: 0.3 },
+  { at: [17.6, 19.9], to: "price", w: 0.9 },
+];
+
 type Form = { p: THREE.BufferAttribute; c: THREE.BufferAttribute };
 
-function buildForms(shows: Show[]): Record<string, Form> {
+/** Where Al Qadisiyah stands beside Al Shifa: to the right on a wide screen, behind it on a tall one. */
+export const beside = (narrow: boolean) => (narrow ? [0.2, -1.9] as const : [3.1, 0] as const);
+
+function buildForms(shows: Show[], narrow: boolean): Record<string, Form> {
   const own = new Uint16Array(CARS), nth = new Uint16Array(CARS);
   let k = 0;
   shows.forEach((s, i) => {
@@ -85,21 +95,23 @@ function buildForms(shows: Show[]): Record<string, Form> {
   const place = (i: number) => {
     const s = shows[own[i]!]!;
     if (s.x === null || s.z === null) return null;
-    return s.s === 1 ? ([s.x - S.x, s.z - S.z] as const) : ([s.x - qx + 3.1, s.z - qz] as const);
+    return s.s === 1 ? ([s.x - S.x, s.z - S.z] as const) : ([s.x - qx + beside(narrow)[0], s.z - qz + beside(narrow)[1]] as const);
   };
   form("seed", (i) => { const m = place(i); return [m?.[0] ?? 0, 0, m?.[1] ?? 0, 0, 0.5, 0]; });
   form("map", (i) => { const m = place(i); return [m?.[0] ?? 0, 0.012 + nth[i]! * 0.0062, m?.[1] ?? 0, m ? 0.0165 : 0, 0.42 + 0.45 * clamp01(nth[i]! / 150), 0.55 + 0.5 * clamp01(nth[i]! / 120)]; });
   form("sheet", (i) => { const r = own[i]!, row = r % SHEET.rows, col = Math.floor(r / SHEET.rows); return [SHEET.left + col * SHEET.col + SHEET.text + nth[i]! * SHEET.bead, SHEET.top - row * SHEET.pitch, 0, 0.0074, 0.5 + 0.3 * hash(r, 3), 1.15]; });
   // One lot, every car on it: 231 across, 138 deep.
-  const lot = (i: number) => { const x = i % 231, z = Math.floor(i / 231); return [(x - 115) * 0.031, -(z - 40) * 0.031] as const; };
+  const across = narrow ? 138 : 231;
+  const lot = (i: number) => { const x = i % across, z = Math.floor(i / across); return [(x - across / 2 + 0.5) * 0.031, -(z - 40) * 0.031] as const; };
   form("lot", (i) => { const [x, z] = lot(i); return [x, 0, z, 0.0215, 0.34 + 0.4 * hash(own[i]!, 3), 0.85]; });
   // The same cars lined up by asking price; height is the price.
   const by = [...Array(CARS).keys()].sort((a, b) => (shows[own[a]!]!.price ?? 0) - (shows[own[b]!]!.price ?? 0));
   const rank = new Uint32Array(CARS);
   by.forEach((b, r) => (rank[b] = r));
   form("price", (i) => {
-    const r = rank[i]!, x = Math.floor(r / 138), z = r % 138, v = Math.min(1, (shows[own[i]!]!.price ?? 0) / 400000);
-    return [(x - 115) * 0.031, v * 2.1 * (0.35 + 0.65 * hash(i, 8)), -(z - 40) * 0.031, 0.0215, 0.32 + 0.62 * Math.pow(v, 0.55), 0.62 + 0.5 * v];
+    // Cheapest to dearest runs left to right on a wide screen, front to back on a tall one.
+    const r = rank[i]!, x = narrow ? r % 138 : Math.floor(r / 138), z = narrow ? Math.floor(r / 138) : r % 138, v = Math.min(1, (shows[own[i]!]!.price ?? 0) / 400000);
+    return [(x - across / 2 + 0.5) * 0.031, v * 2.1 * (0.35 + 0.65 * hash(i, 8)), -(z - 40) * 0.031, 0.0215, 0.32 + 0.62 * Math.pow(v, 0.55), 0.62 + 0.5 * v];
   });
   // One orb per owner, all the same size: the books are private, so nothing here ranks them.
   form("books", (i) => {
@@ -153,7 +165,7 @@ function buildForms(shows: Show[]): Record<string, Form> {
 }
 
 const FLOCK = /* glsl */ `
-uniform float uK, uW, uLift, uFall, uPx, uT, uWave, uSpin, uSpinB; uniform vec3 uC; uniform vec4 uDisc;
+uniform float uK, uW, uLift, uFall, uPx, uT, uWave, uSpin, uSpinB; uniform vec3 uC; uniform vec4 uDisc; uniform vec2 uFar;
 attribute vec4 aP0, aP1; attribute vec2 aC0, aC1; attribute float aSeed, aDelay; varying float vTone, vShade, vA;
 vec3 spun(vec3 p, float on) { vec2 d = p.xz; float a = on * uT * .11; return vec3(uDisc.x * on + cos(a) * d.x - sin(a) * d.y, p.y, sin(a) * d.x + cos(a) * d.y); }
 void main() {
@@ -166,7 +178,7 @@ void main() {
   vec4 mv = viewMatrix * vec4(p + uC, 1.); gl_Position = projectionMatrix * mv;
   float px = size * uPx / -mv.z; gl_PointSize = clamp(px, 1.4, 60.);
   if (size < .003 || -mv.z < .05) gl_Position = vec4(2., 2., 2., 1.);
-  vTone = c.x + m * .10; vShade = c.y * min(1., .35 + .65 * px / 1.4); vA = smoothstep(11., 4.5, -mv.z);
+  vTone = c.x + m * .10; vShade = c.y * min(1., .35 + .65 * px / 1.4); vA = smoothstep(uFar.x, uFar.y, -mv.z);
 }`;
 
 type View = { at: [number, number]; eye: [number, number, number]; look: [number, number, number]; drift?: [number, number, number] };
@@ -188,8 +200,21 @@ const VIEWS: View[] = [
   { at: [111.8, 114.0], eye: [0, 1.15, 4.4], look: [0, 1.14, 0], drift: [0.01, 0, -0.02] },
 ];
 
-export async function createStage(scene: THREE.Scene, tex: (p: string) => Promise<THREE.Texture>, shows: Show[], key: THREE.Vector3, bead: string) {
-  const [ringMaps, wallMaps, logoMaps] = await Promise.all([
+const AD_WIDE: View[] = [
+  { at: [9, 10], eye: [2.3, 1.1, 3.3], look: [1.75, 0.42, 0] },
+  { at: [10.7, 13.0], eye: [1.6, 1.9, 5.1], look: [1.72, 0.52, 0], drift: [0.1, -0.02, -0.05] },
+  { at: [13.3, 15.6], eye: [0.3, 0.62, 3.0], look: [0, 0.42, -0.6], drift: [-0.05, 0.01, -0.03] },
+  { at: [17.5, 20.0], eye: [-1.0, 1.45, 5.3], look: [-0.1, 0.85, -0.6], drift: [0.06, 0, -0.02] },
+];
+const AD_TALL: View[] = [
+  { at: [9, 10], eye: [0.5, 1.4, 3.4], look: [0.2, 0.7, -0.4] },
+  { at: [10.7, 13.0], eye: [0.25, 2.9, 5.2], look: [0.25, 0.95, -0.6], drift: [0.04, -0.03, -0.06] },
+  { at: [13.3, 15.6], eye: [0.15, 0.85, 3.0], look: [0, 0.82, -0.6], drift: [-0.03, 0.01, -0.04] },
+  { at: [17.5, 20.0], eye: [-0.35, 1.7, 3.9], look: [0, 1.45, -1.5], drift: [0.05, 0, -0.03] },
+];
+
+export async function createStage(scene: THREE.Scene, tex: (p: string) => Promise<THREE.Texture>, shows: Show[], key: THREE.Vector3, bead: string, ad = false, narrow = false) {
+  const [ringMaps, wallMaps, logoMaps] = ad ? [[], [], []] : await Promise.all([
     Promise.all((sets.ring as [string, string][]).map(([f]) => tex(`photos/${f}.jpg`))),
     Promise.all(sets.wall.map((f) => tex(`wall/${f}.jpg`))),
     Promise.all(sets.logos.map((f) => tex(`logos/${f}.png`))),
@@ -198,7 +223,7 @@ export async function createStage(scene: THREE.Scene, tex: (p: string) => Promis
   group.position.copy(S);
   scene.add(group);
 
-  const forms = buildForms(shows);
+  const forms = buildForms(shows, narrow);
   const seed = new Float32Array(CARS), delay = new Float32Array(CARS);
   for (let i = 0; i < CARS; i++) {
     seed[i] = hash(i, 5);
@@ -208,7 +233,7 @@ export async function createStage(scene: THREE.Scene, tex: (p: string) => Promis
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(CARS * 3), 3));
   geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
   geo.setAttribute("aDelay", new THREE.BufferAttribute(delay, 1));
-  const u = { uKey: { value: key }, uPx: { value: 1 }, uK: { value: 0 }, uW: { value: 0.8 }, uLift: { value: 0 }, uFall: { value: 0 }, uT: { value: 0 }, uWave: { value: 0 }, uSpin: { value: 0 }, uSpinB: { value: 0 }, uC: { value: S }, uDisc: { value: new THREE.Vector4(DISC.x, 0, 0, 0) } };
+  const u = { uKey: { value: key }, uPx: { value: 1 }, uK: { value: 0 }, uW: { value: 0.8 }, uLift: { value: 0 }, uFall: { value: 0 }, uT: { value: 0 }, uWave: { value: 0 }, uSpin: { value: 0 }, uSpinB: { value: 0 }, uC: { value: S }, uFar: { value: narrow ? new THREE.Vector2(15, 7) : new THREE.Vector2(11, 4.5) }, uDisc: { value: new THREE.Vector4(DISC.x, 0, 0, 0) } };
   const flock = new THREE.Points(geo, new THREE.ShaderMaterial({ vertexShader: FLOCK, fragmentShader: bead, uniforms: u }));
   flock.frustumCulled = false;
   scene.add(flock);
@@ -249,34 +274,44 @@ void main(){ vec2 q = abs((vUv - .5) * uSize) - uSize * .5 + uR; float d = lengt
   };
   const turn = (t: number) => RING_STEPS.reduce((s, a) => s + span(t, a, a + 0.8), 0);
 
+  const fly = (views: View[], t: number, eye: THREE.Vector3, at: THREE.Vector3) => {
+    for (const v of views) {
+      const k = span(t, v.at[0], v.at[1]);
+      if (k <= 0) break;
+      const s = t - v.at[1], d = v.drift ?? [0, 0, 0];
+      E.set(v.eye[0] + d[0] * s, v.eye[1] + d[1] * s, v.eye[2] + d[2] * s).add(S);
+      L.set(...v.look).add(S);
+      eye.lerp(E, k);
+      at.lerp(L, k);
+    }
+  };
+  const arrange = (moves: Move[], t: number, px: number) => {
+    let n = -1;
+    while (n + 1 < moves.length && t >= moves[n + 1]!.at[0]) n++;
+    if (n < 0) return false;
+    const m = moves[n]!, from = n ? moves[n - 1]!.to : "seed", A = forms[from]!, B = forms[m.to]!;
+    if (geo.getAttribute("aP0") !== A.p || geo.getAttribute("aP1") !== B.p) {
+      geo.setAttribute("aP0", A.p); geo.setAttribute("aC0", A.c);
+      geo.setAttribute("aP1", B.p); geo.setAttribute("aC1", B.c);
+    }
+    const spins = (f: string) => (f === "year" || f === "drain" ? 1 : 0);
+    u.uK.value = lin(t, ...m.at); u.uW.value = m.w ?? 0.8; u.uLift.value = m.lift ?? 0; u.uFall.value = m.fall ? 1 : 0;
+    u.uSpin.value = spins(from); u.uSpinB.value = spins(m.to); u.uT.value = t; u.uPx.value = px;
+    return true;
+  };
+
   return {
+    poseAd: (t: number, eye: THREE.Vector3, at: THREE.Vector3) => fly(narrow ? AD_TALL : AD_WIDE, t, eye, at),
+    updateAd(t: number, px: number, on: boolean) {
+      flock.visible = on && arrange(AD_MOVES, t, px);
+    },
     /** Moves eye and target from wherever the map left them onto the stage views. */
     pose(t: number, eye: THREE.Vector3, at: THREE.Vector3) {
-      for (const v of VIEWS) {
-        const k = span(t, v.at[0], v.at[1]);
-        if (k <= 0) break;
-        const s = t - v.at[1], d = v.drift ?? [0, 0, 0];
-        E.set(v.eye[0] + d[0] * s, v.eye[1] + d[1] * s, v.eye[2] + d[2] * s).add(S);
-        L.set(...v.look).add(S);
-        eye.lerp(E, k);
-        at.lerp(L, k);
-      }
+      fly(VIEWS, t, eye, at);
     },
     update(t: number, px: number) {
-      let n = -1;
-      while (n + 1 < MOVES.length && t >= MOVES[n + 1]!.at[0]) n++;
-      flock.visible = n >= 0 && t < 121.7;
-      if (n >= 0) {
-        const m = MOVES[n]!, from = n ? MOVES[n - 1]!.to : "seed", A = forms[from]!, B = forms[m.to]!;
-        if (geo.getAttribute("aP0") !== A.p || geo.getAttribute("aP1") !== B.p) {
-          geo.setAttribute("aP0", A.p); geo.setAttribute("aC0", A.c);
-          geo.setAttribute("aP1", B.p); geo.setAttribute("aC1", B.c);
-        }
-        const spins = (f: string) => (f === "year" || f === "drain" ? 1 : 0);
-        u.uK.value = lin(t, ...m.at); u.uW.value = m.w ?? 0.8; u.uLift.value = m.lift ?? 0; u.uFall.value = m.fall ? 1 : 0;
-        u.uSpin.value = spins(from); u.uSpinB.value = spins(m.to); u.uT.value = t; u.uPx.value = px;
-        u.uWave.value = span(t, 95.8, 97.2) * (1 - span(t, 98.5, 99.8));
-      }
+      flock.visible = arrange(MOVES, t, px) && t < 121.7;
+      u.uWave.value = span(t, 95.8, 97.2) * (1 - span(t, 98.5, 99.8));
       // Photo ring, seen from inside. The print in front steps closer.
       const r = turn(t), rOut = span(t, 35.0, 36.0);
       ring.forEach((m, i) => {

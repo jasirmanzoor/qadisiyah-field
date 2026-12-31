@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createStage, S, type Show } from "./stage";
-import { clamp01, CUE, lin, span } from "./timeline";
+import { AD_STAGE, adWorld, clamp01, CUE, lin, span } from "./timeline";
 
 /** Ground units are kilometres: x east, z south, origin 24.735 N 46.75 E (tools/make_assets.py). */
 export const Q = new THREE.Vector3(7.25, 0, -10.02);
@@ -17,6 +17,10 @@ export const AVENUE: [file: string, id: string][] = [
   ["d0261-1", "D0261"], ["n-rc-night", "D0228"], ["q-safh-hall", "D0129"], ["q-barimi-rolls", "D0164"],
   ["d0261-2", "D0261"], ["n-rc-hall", "D0228"],
 ];
+/** The ad shows no dealer names or plates: same walk, floors that carry no signage. */
+const AD_AVENUE: [file: string, id: string][] = [
+  "q-street-binomaira", "n-porsche-row", "n-redcarpet", "n-mezzanine", "n-gclass-rear", "n-tank", "n-pickups", "q-street-ibtikar", "n-hexhall", "n-rc-merc2", "q-safh-hall", "q-luxhall",
+].map((f) => [f, "D0080"]);
 const STREET = new THREE.Vector3(Math.cos(0.36), 0, -Math.sin(0.36));
 const ACROSS = new THREE.Vector3(Math.sin(0.36), 0, Math.cos(0.36));
 const STEP = 0.29;
@@ -87,6 +91,11 @@ void main() {
   vA = smoothstep(120., 30., -mv.z) * smoothstep(0., .25, uWake + .02 + inward) * smoothstep(.0, .6, uT);
 }`;
 
+/** Beads as true spheres in depth. As flat discs, their overlap order flips along a line across the orb and reads as a seam. */
+const round = (glsl: string, stage: "vert" | "frag") => stage === "vert"
+  ? glsl.replace("void main() {", "varying vec4 vBall;\nvoid main() {").replace(/}$/, "  vBall = vec4(mv.z, gl_PointSize * -mv.z / (2. * uPx), projectionMatrix[2][2], projectionMatrix[3][2]);\n}")
+  : glsl.replace("void main() {", "varying vec4 vBall;\nvoid main() {").replace(/}$/, "  float z = vBall.x + n.z * vBall.y;\n  gl_FragDepth = .5 - .5 * (vBall.z * z + vBall.w) / z;\n}");
+
 const DISTRICT = /* glsl */ `
 uniform float uShow, uPx, uNear; uniform vec2 uQ; attribute vec2 aAt; attribute float aSeed; varying float vTone, vShade, vA;
 void main() {
@@ -107,7 +116,8 @@ const moving = (t: number) => FAST.some(([a, b]) => t >= a && t <= b) || [27.75,
 
 export type World = Awaited<ReturnType<typeof createWorld>>;
 
-export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) => string, w: number, h: number) {
+export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) => string, w: number, h: number, ad = false) {
+  const avenue = ad ? AD_AVENUE : AVENUE, narrow = w / h < 1.5;
   const bin = async (p: string) => new Int16Array(await (await fetch(url(p))).arrayBuffer());
   const loader = new THREE.TextureLoader();
   const tex = async (p: string) => {
@@ -120,7 +130,7 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
   const json = async <T,>(p: string) => (await (await fetch(url(p))).json()) as T;
   const [cityPts, distPts, distPtsS, doorsAll, shows, sat, satQ, satS, shots] = await Promise.all([
     bin("city.bin"), bin("district-q.bin"), bin("district-s.bin"), json<{ q: Door[]; s: Door[] }>("doors.json"), json<Show[]>("showrooms.json"),
-    tex("sat-2k.jpg"), tex("sat-q.jpg"), tex("sat-s.jpg"), Promise.all(AVENUE.map(([f]) => tex(`photos/${f}.jpg`))),
+    tex("sat-2k.jpg"), tex("sat-q.jpg"), tex("sat-s.jpg"), Promise.all(avenue.map(([f]) => tex(`photos/${f}.jpg`))),
   ]);
   const NQ = doorsAll.q.length;
   const doors = [...doorsAll.q, ...doorsAll.s];
@@ -130,7 +140,7 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
   renderer.autoClear = false;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
-  const camera = new THREE.PerspectiveCamera(36, w / h, 0.02, 200);
+  const camera = new THREE.PerspectiveCamera(!narrow ? 36 : w / h < 0.7 ? 58 : 48, w / h, 0.02, 200);
   const add = <T extends THREE.Object3D>(o: T, order = 0) => {
     o.frustumCulled = false;
     o.renderOrder = order;
@@ -181,7 +191,7 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     for (const [k, [a, s]] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(a, s));
-    const m = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: BEAD, uniforms: { uKey: { value: key }, uPx: { value: 1 }, ...uniforms } });
+    const m = new THREE.ShaderMaterial({ vertexShader: ad && vs === FIELD ? round(vs, "vert") : vs, fragmentShader: ad && vs === FIELD ? round(BEAD, "frag") : BEAD, uniforms: { uKey: { value: key }, uPx: { value: 1 }, ...uniforms } });
     add(new THREE.Points(g, m));
     return m.uniforms;
   };
@@ -226,7 +236,7 @@ void main(){ vec2 hs = vec2(uAspect,1.)*.5, p = (vUv-.5)*vec2(uAspect,1.); vec2 
  gl_FragColor = vec4(c${mirror ? "" : " + edge"}, k); }`,
     });
   const doorAt = new Map(doors.map(([id, x, z]) => [id, new THREE.Vector3(x, 0, z)]));
-  const photos = AVENUE.map(([, id], i) => {
+  const photos = avenue.map(([, id], i) => {
     const map = shots[i]!;
     const img = map.image as HTMLImageElement;
     const aspect = img.width / img.height;
@@ -260,7 +270,7 @@ void main(){ vec2 hs = vec2(uAspect,1.)*.5, p = (vUv-.5)*vec2(uAspect,1.); vec2 
   const KMS = 24;
   const trackS = add(new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), lit(0.6), KMS + 1));
 
-  const stage = await createStage(scene, tex, shows, key, BEAD);
+  const stage = await createStage(scene, tex, shows, key, BEAD, ad, narrow);
 
   // --- shutter: N samples averaged in linear light
   const opts = { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter };
@@ -289,9 +299,11 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
 
   const streetS = (t: number) => -1.12 + 1.92 * lin(t, 8.35, 12.75) - 0.12 * Math.cos(lin(t, 8.35, 12.75) * Math.PI);
   /** Camera: keyed views blended with overlapping eases so it never stops between scenes. */
-  function pose(t: number) {
+  function pose(clock: number) {
+    const t = ad ? adWorld(clock) : clock;
+    if (ad && t === AD_STAGE) return void stage.poseAd(clock, E, L);
     const orbEye = T1.set(-9.5 + t * 0.55, 18.5 - t * 0.35, 46 - t * 1.75).clone();
-    const orbAt = new THREE.Vector3(-10.6, 14.4, 0);
+    const orbAt = new THREE.Vector3(narrow ? -9.5 + t * 0.55 : -10.6, narrow ? 18.2 : 14.4, 0);
     const high = new THREE.Vector3(-2, 50, 41), highAt = new THREE.Vector3(-1, 0, 1.5);
     const s = streetS(t);
     const st = Q.clone().addScaledVector(STREET, s).setY(0.115);
@@ -344,8 +356,9 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     L.lerp(T1.set(0, 27.6, 0), j);
   }
 
-  function sample(t: number) {
-    pose(t);
+  function sample(clock: number) {
+    const t = ad ? adWorld(clock) : clock;
+    pose(clock);
     camera.position.copy(E);
     camera.near = Math.max(0.02, Math.min(1, E.y * 0.12));
     camera.updateProjectionMatrix();
@@ -415,7 +428,7 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
       ug.uK.value = show * (1 - clamp01(home * 2.6));
     });
 
-    const photographed = new Set(AVENUE.map(([, id]) => id));
+    const photographed = new Set(avenue.map(([, id]) => id));
     doors.forEach(([id, x, z], i) => {
       const south = i >= NQ, early = !south && photographed.has(id), win = south ? CUE.doorsS : CUE.doors;
       const t0 = early ? 13.55 : win[0] + rank[i]! * (win[1] - win[0]);
@@ -453,7 +466,10 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     track.visible = t < 18;
     trackS.visible = t > 21 && t < 24.2;
     core.position.y = ORB.y;
-    stage.update(t, px);
+    // Satellite imagery is licensed for the film's credit line, not for paid media: the ad draws the city from open data alone.
+    if (ad) cityGround.visible = distGround.visible = distGroundS.visible = false;
+    if (ad) stage.updateAd(clock, px, t === AD_STAGE);
+    else stage.update(t, px);
     renderer.setRenderTarget(one);
     renderer.clear();
     renderer.render(scene, camera);
@@ -463,9 +479,9 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     draw(frame: number, fps: number, shutter: boolean) {
       const now = frame / fps;
       // Photographs stay legible under a 72-degree shutter; elsewhere 180. Fast moves take more samples so edges smear, not strobe.
-      const photo = span(now, 8.0, 8.8) * (1 - span(now, 13.3, 14.0)) + span(now, 25.2, 26.2) * (1 - span(now, 35.4, 36.4));
+      const photo = ad ? span(now, 7.3, 8.1) : span(now, 8.0, 8.8) * (1 - span(now, 13.3, 14.0)) + span(now, 25.2, 26.2) * (1 - span(now, 35.4, 36.4));
       const open = 0.5 - 0.3 * photo;
-      const samples = !shutter ? 1 : now < 4.7 ? 4 : now < 6.8 ? 6 : moving(now) ? 9 : 4;
+      const samples = !shutter ? 1 : ad ? (now < 3.4 ? 4 : 8) : now < 4.7 ? 4 : now < 6.8 ? 6 : moving(now) ? 9 : 4;
       renderer.setRenderTarget(sum);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
@@ -478,7 +494,7 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
       }
       const t = frame / fps;
       outMat.uniforms.uFrame.value = frame;
-      outMat.uniforms.uOut.value = 1 - span(t, ...CUE.out);
+      outMat.uniforms.uOut.value = ad ? 1 : 1 - span(t, ...CUE.out);
       renderer.setRenderTarget(null);
       renderer.render(outScene, quadCam);
     },

@@ -30,3 +30,9 @@ export const CUE = {
 
 /** The photo ring turns one print at a time. */
 export const RING_STEPS = [27.75, 28.85, 29.95, 31.05, 32.15, 33.2, 34.15];
+
+/** The 30 s ad: 16 bars at 128 BPM. Bars 0-6 and 11-16 play the film's world; bars 6-11 are staged for the ad. */
+export const AD_DURATION = 30;
+export const AD_CUTS = [11.25, 20.625] as const;
+export const AD_STAGE = 37;
+export const adWorld = (a: number) => (a < AD_CUTS[0] ? a + 0.7 : a < AD_CUTS[1] ? AD_STAGE : a + 100.8);

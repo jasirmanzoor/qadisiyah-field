@@ -10,21 +10,23 @@ import path from "node:path";
 const [mode = "film", arg, arg2, arg3] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME ?? undefined;
 const base = { browserExecutable, chromiumOptions: { gl: "swangle" }, chromeMode: "chrome-for-testing", timeoutInMilliseconds: 180000 };
-const TOTAL = 4080;
-const FRAMES = "out/frames";
+// COMP=ad-169|ad-45|ad-916 renders an ad cut instead of the film; PARTNER=1 its co-branded end card (tools/ads.sh runs them all).
+const ID = process.env.COMP ?? "orb", AD = ID !== "orb", PARTNER = !!process.env.PARTNER;
+const TOTAL = AD ? 900 : 4080;
+const FRAMES = AD ? `out/${ID}${PARTNER ? "-msg" : ""}` : "out/frames";
 const name = (f) => `${FRAMES}/${String(f).padStart(4, "0")}.jpg`;
 
 if (mode === "still") {
   const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
-  const inputProps = { shutter: false };
-  const composition = await selectComposition({ ...base, serveUrl, inputProps, id: "orb" });
+  const inputProps = { shutter: false, ...(AD && { partner: PARTNER }) };
+  const composition = await selectComposition({ ...base, serveUrl, inputProps, id: ID });
   const puppeteerInstance = await openBrowser("chrome", base);
-  for (const f of arg.split(",").map(Number)) await renderStill({ ...base, serveUrl, inputProps, puppeteerInstance, composition, frame: f, output: `out/f${f}.jpg`, imageFormat: "jpeg", jpegQuality: 88, scale: Number(arg2 ?? 1) });
+  for (const f of arg.split(",").map(Number)) await renderStill({ ...base, serveUrl, inputProps, puppeteerInstance, composition, frame: f, output: `out/${AD ? ID + (PARTNER ? "-msg-" : "-") : ""}f${f}.jpg`, imageFormat: "jpeg", jpegQuality: 88, scale: Number(arg2 ?? 1) });
   await puppeteerInstance.close({ silent: true });
 } else if (mode === "worker") {
   // worker <serveUrl> <from-to,...>
-  const inputProps = { shutter: true };
-  const composition = await selectComposition({ ...base, serveUrl: arg, inputProps, id: "orb" });
+  const inputProps = { shutter: true, ...(AD && { partner: PARTNER }) };
+  const composition = await selectComposition({ ...base, serveUrl: arg, inputProps, id: ID });
   for (const range of arg2.split(",")) {
     const [from, to] = range.split("-").map(Number);
     const outputDir = path.resolve(`out/tmp-${process.pid}`);
@@ -39,7 +41,7 @@ if (mode === "still") {
   const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
   const n = Number(arg ?? 3);
   // Short blocks, dealt round-robin, so slow stretches are shared out and finished work is kept.
-  const blocks = arg2 ? arg2.split(",") : Array.from({ length: TOTAL / 40 }, (_, i) => `${i * 40}-${i * 40 + 39}`);
+  const blocks = arg2 ? arg2.split(",") : Array.from({ length: Math.ceil(TOTAL / 40) }, (_, i) => `${i * 40}-${Math.min(TOTAL, i * 40 + 40) - 1}`);
   const run = (list) => new Promise((ok, no) => list.length ? spawn(process.execPath, ["render.mjs", "worker", serveUrl, list.join(",")], { stdio: ["ignore", "inherit", "ignore"] }).on("exit", (c) => (c ? no(new Error(`worker exit ${c}`)) : ok())) : ok());
   await Promise.all(Array.from({ length: n }, (_, w) => run(blocks.filter((_, i) => i % n === w))));
   if (arg3 !== "frames-only") {
