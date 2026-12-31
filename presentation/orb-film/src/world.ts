@@ -19,7 +19,7 @@ export const AVENUE: [file: string, id: string][] = [
 ];
 /** The ad shows no dealer names or plates: same walk, floors that carry no signage. */
 const AD_AVENUE: [file: string, id: string][] = [
-  "q-street-binomaira", "n-porsche-row", "n-redcarpet", "n-mezzanine", "n-gclass-rear", "n-tank", "n-pickups", "q-street-ibtikar", "n-hexhall", "n-rc-merc2", "q-safh-hall", "q-luxhall",
+  "q-street-binomaira", "n-porsche-row", "n-redcarpet", "n-mezzanine", "n-gclass-rear", "n-tank", "n-pickups", "n-rc-merc2", "n-hexhall", "q-luxhall", "q-safh-hall", "q-safh-dark",
 ].map((f) => [f, "D0080"]);
 const STREET = new THREE.Vector3(Math.cos(0.36), 0, -Math.sin(0.36));
 const ACROSS = new THREE.Vector3(Math.sin(0.36), 0, Math.cos(0.36));
