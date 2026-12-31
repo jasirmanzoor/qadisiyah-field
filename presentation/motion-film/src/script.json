@@ -33,7 +33,7 @@
    {
     "id": "T5",
     "lines": [
-     "AutoLink brings the finance to the floor."
+     "We bring the finance to the floor."
     ],
     "pad": 0.6
    },
@@ -46,7 +46,7 @@
    {
     "id": "T7",
     "lines": [
-     "AutoLink. From the showroom floor, to KAFD."
+     "From the showroom floor, to KAFD."
     ],
     "tail": 2.4
    }
@@ -71,8 +71,8 @@
    {
     "id": "A3",
     "lines": [
-     "AutoLink brings financing to your floor.",
-     "Your team submits the buyer's request in the AutoLink dealer portal, and follows it, step by step."
+     "We bring financing to your floor.",
+     "Your team submits the buyer's request in the dealer portal, and follows it, step by step."
     ]
    },
    {
@@ -87,7 +87,7 @@
     "lead": 0.6,
     "pad": 1.4,
     "lines": [
-     "And behind every request stand Saudi Arabia's leading banks and finance companies, partnering with AutoLink."
+     "And behind every request stand Saudi Arabia's leading banks and finance companies, partnering with us."
     ]
    },
    {
@@ -108,7 +108,7 @@
     "id": "A7",
     "lines": [
      "Twenty showrooms have already signed. Yours could be next.",
-     "AutoLink. Every buyer on your floor, a buyer you can finance."
+     "Every buyer on your floor, a buyer you can finance."
     ],
     "tail": 2.6
    }
@@ -195,7 +195,7 @@
     "id": "B7",
     "lines": [
      "And it is already moving.",
-     "In one month, twenty sub-dealers signed with AutoLink. Sixteen more agreements are out for signature, and sixty four are in the pipeline.",
+     "In one month, twenty sub-dealers signed. Sixteen more agreements are out for signature, and sixty four are in the pipeline.",
      "We are at the table with eighteen banks and finance companies."
     ]
    },
@@ -205,14 +205,14 @@
     "pad": 1.4,
     "lines": [
      "And the lenders are coming with us.",
-     "Saudi Arabia's leading banks and finance companies, partnering with AutoLink."
+     "Saudi Arabia's leading banks and finance companies, partnering with us."
     ]
    },
    {
     "id": "B8",
     "lines": [
      "We are not here to map a market. We are here to move it.",
-     "AutoLink. From the showroom floor, to KAFD."
+     "From the showroom floor, to KAFD."
     ],
     "tail": 2.6
    }

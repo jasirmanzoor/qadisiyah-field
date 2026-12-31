@@ -12,7 +12,7 @@ function browserWin(x, y, w, h, a, draw) {
   X.strokeStyle = 'rgba(160,190,255,.25)'; X.lineWidth = 1.5; rr(x, y, w, h, 18); X.stroke();
   [[255, 95, 87], [254, 188, 46], [40, 200, 64]].forEach((c, i) => { X.fillStyle = rgba(c, .9); X.beginPath(); X.arc(x + 28 + i * 22, y + 24, 6.5, 0, 7); X.fill(); });
   X.fillStyle = 'rgba(255,255,255,.07)'; rr(x + w / 2 - 260, y + 10, 520, 28, 14); X.fill();
-  X.font = `500 15px ${FAM.m}`; X.fillStyle = 'rgba(214,226,255,.8)'; X.textAlign = 'center'; X.fillText('autolinkdealerportfolio.vercel.app', x + w / 2, y + 29); X.textAlign = 'left';
+  X.font = `500 15px ${FAM.m}`; X.fillStyle = 'rgba(214,226,255,.8)'; X.textAlign = 'center'; X.fillText('Riyadh Sub-Dealer Portfolio', x + w / 2, y + 29); X.textAlign = 'left';
   X.save(); rr(x + 1, y + 48, w - 2, h - 49, 16); X.clip(); draw(x + 1, y + 48, w - 2, h - 49); X.restore();
   X.restore();
 }
@@ -125,7 +125,7 @@ SC2.RNEXT = (lt, D) => {
   mono('PHASE 2 · THE DEEP DIVE', MX + 62, 332, 20, C2.teal, eb);
   line('Every dealership,', { x: MX, y: 452, size: 92, wt: 700, ls: -3, col: C2.white, tin: .15, stag: .014 });
   line('profiled in depth.', { x: MX, y: 552, size: 92, wt: 700, ls: -3, col: C2.teal, tin: .4, stag: .014 });
-  line('To shape what AutoLink does next.', { x: MX, y: 640, size: 36, wt: 500, col: [190, 205, 240], tin: 1.0, stag: .008 });
+  line('To shape what comes next.', { x: MX, y: 640, size: 36, wt: 500, col: [190, 205, 240], tin: 1.0, stag: .008 });
   // status pill
   const pp = S(lt - 1.3, 140), blink = .55 + .45 * Math.abs(Math.sin(lt * 4));
   if (pp > .004) { X.save(); X.globalAlpha = pp; X.fillStyle = 'rgba(8,18,52,.7)'; rr(MX, 700, 300, 54, 27); X.fill(); X.strokeStyle = 'rgba(160,190,255,.4)'; X.stroke();

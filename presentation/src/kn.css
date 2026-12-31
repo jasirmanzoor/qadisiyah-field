@@ -870,10 +870,8 @@ body { background: #000; }
 .sc--film { background: #070200; }
 .film__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #070200; }
 @media (max-aspect-ratio: 4/3) { .film__v { object-fit: contain; } }
-/* the official AutoLink lockup, as in the film */
-.kbar .brand svg, .kbar .brand span { display: none !important; }
-.kbar .brand { display: block; width: 150px; height: 28px; background: url(brand/autolink-lockup.png) left center / contain no-repeat; }
-@media (max-width: 760px) { .kbar .brand { width: 118px; height: 22px; } }
+/* the header carries the project's name in type, no mark */
+.kbar .brand svg { display: none; }
 .kn.is-film .kbar .brand { opacity: 0; pointer-events: none; }
 .kbar .brand { transition: opacity .5s; }
 /* hands-off show: no controls on screen */
@@ -985,7 +983,7 @@ body { background: #000; }
 .onb__grid i.a { border: 2px solid rgba(255, 210, 173, .7); }
 .onb__grid i.p { border: 1px solid rgba(255, 234, 219, .2); }
 .onb__leg { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(12px, 2vh, 20px); }
-.onb__leg li { display: grid; grid-template-columns: 4.2ch 1fr; align-items: baseline; gap: 14px; padding-bottom: clamp(10px, 1.6vh, 16px); border-bottom: 1px solid var(--hair-soft); }
+.onb__leg li { display: grid; grid-template-columns: max(4.2ch, 4.2rem) 1fr; align-items: baseline; gap: 14px; padding-bottom: clamp(10px, 1.6vh, 16px); border-bottom: 1px solid var(--hair-soft); }
 .onb__leg b { font: 600 clamp(1.9rem, 3.4vw, 3.2rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .onb__leg .is-s b { color: var(--flame-lit); } .onb__leg .is-p b { color: var(--ink-soft); }
 .onb__leg span { font-size: clamp(14px, 1.2vw, 16px); line-height: 1.45; color: var(--ink-soft); }

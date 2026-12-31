@@ -1,6 +1,6 @@
 // node render.mjs still 45,90,... [scale]        -> out/f<frame>.jpg   (quick look)
 // Before the first render: tools/make_assets.py, tools/make_film_assets.py, tools/narrate.py, tools/score.mjs, tools/mix.py.
-// node render.mjs film [workers] [from-to,...]   -> out/frames/*.jpg, checked, then out/autolink-film.mp4
+// node render.mjs film [workers] [from-to,...]   -> out/frames/*.jpg, checked, then out/film.mp4
 // Every worker has a browser of its own: several tabs sharing one software GPU scramble each other's tiles.
 import { bundle } from "@remotion/bundler";
 import { openBrowser, renderFrames, renderStill, selectComposition } from "@remotion/renderer";
@@ -46,7 +46,7 @@ if (mode === "still") {
   await Promise.all(Array.from({ length: n }, (_, w) => run(blocks.filter((_, i) => i % n === w))));
   if (arg3 !== "frames-only") {
     execFileSync("python3", ["tools/check_frames.py", FRAMES, String(TOTAL)], { stdio: "inherit" });
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", `${FRAMES}/%04d.jpg`, "-i", "public/audio/mix.wav", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "24M", "-bufsize", "48M", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", "136", "-movflags", "+faststart", "out/autolink-film.mp4"], { stdio: "inherit" });
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", `${FRAMES}/%04d.jpg`, "-i", "public/audio/mix.wav", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "24M", "-bufsize", "48M", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "256k", "-t", "136", "-movflags", "+faststart", "out/film.mp4"], { stdio: "inherit" });
   }
 }
 process.exit(0);

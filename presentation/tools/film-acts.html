@@ -43,7 +43,7 @@ h2 { margin: 0; font: 700 92px/.98 var(--d); letter-spacing: -.042em; }
 .shade-l { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,2,0,.97) 0%, rgba(7,2,0,.88) 38%, rgba(7,2,0,0) 62%); }
 .edge { position: absolute; top: -10%; bottom: -10%; width: 3px; background: linear-gradient(180deg, transparent, var(--flame-lit), transparent); transform: skewX(-8deg); filter: drop-shadow(0 0 12px var(--flame)); }
 .brand { position: absolute; z-index: 60; left: 64px; top: 52px; text-shadow: 0 2px 12px rgba(0,0,0,.6); display: flex; align-items: center; gap: 14px; font: 600 24px/1 var(--d); letter-spacing: -.02em; }
-.brand img { height: 30px; width: auto; display: block; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
+.brand { font: 600 24px/1 "Inter Tight", sans-serif; letter-spacing: -.02em; color: #fff; }
 
 /* InfiniteStory-style stack: full-bleed panels arrive from below, the previous one sinks, shrinks and dims */
 .st-p { position: absolute; inset: 0; overflow: hidden; background: #000; will-change: transform; }
@@ -65,7 +65,7 @@ h2 { margin: 0; font: 700 92px/.98 var(--d); letter-spacing: -.042em; }
 .ph3 .isl { position: absolute; left: 50%; top: 12px; width: 100px; height: 28px; margin-left: -50px; border-radius: 18px; background: #000; z-index: 2; }
 .ph3 .cap { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; font: 500 15px/1 var(--m); letter-spacing: .2em; text-transform: uppercase; color: var(--flame-lit); }
 </style></head><body>
-<div class="brand" id="brand"><img src="brand/autolink-lockup.png" alt="AutoLink"></div>
+<div class="brand" id="brand">Riyadh Sub-Dealer Portfolio</div>
 <div id="stage"></div>
 <script>
 const ACT = new URLSearchParams(location.search).get("act") || "1";
@@ -220,9 +220,9 @@ scene(3.8, (r) => {
   return (t) => { rise(c.querySelector("h2"), t, .2, .1, 1); c.querySelector(".line").style.transform = `scaleX(${eio(ramp(t, 1.1, 1.4))})`; };
 });
 } else {
-/* C1: from field to system: AutoLink, analysis, meetings, training */
+/* C1: from field to system: analysis, meetings, training */
 scene(5 * 2.4 + .6, (r) => stack(r, [
-  ["bp3/portal_screen.jpg", "01 / 05 · Introducing AutoLink", "The <em>portal</em>, on the big screen.", "Field knowledge, turned into a system dealers could use.", "AutoLink", 45],
+  ["bp3/portal_screen.jpg", "01 / 05 · Introducing the portal", "The <em>portal</em>, on the big screen.", "Field knowledge, turned into a system dealers could use.", "Dealer portal", 45],
   ["bp3/review1.jpg", "02 / 05 · Initial analysis", "From notes <em>to insight.</em>", "Every visit reviewed, organised and fed into the model.", "Analysis", 50],
   ["bp3/meet.jpg", "03 / 05 · Dealership meetings", "Across <em>the table.</em>", "Meetings with dealer groups, face to face.", "Meetings", 50],
   ["bp3/train2.jpg", "04 / 05 · System training", "Training <em>the sales teams.</em>", "Showroom staff, walked through the portal step by step.", "Training", 55],
@@ -239,7 +239,7 @@ scene(9.6, (r) => {
   const p = panel(r, 0, 0, 1920, 1080, "bp3/sunset.jpg"); p.style.boxShadow = "none"; p._img.style.filter = "saturate(1.1) brightness(.6)";
   r.appendChild($(`<div style="position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(7,2,0,.3),rgba(7,2,0,.88))"></div>`));
   const c = $(`<div class="center"><p class="kick" style="justify-content:center">Contribution · Resilience · Impact</p><h2 style="font-size:112px">${words("The foundation <em>was built here.</em>")}</h2>
-    <p class="quote">The earliest contribution is not always the most visible. Sometimes it is the one everything else stands on.</p><p class="small">Our founder's vision, carried out on the ground · the field research behind AutoLink</p></div>`); r.appendChild(c);
+    <p class="quote">The earliest contribution is not always the most visible. Sometimes it is the one everything else stands on.</p><p class="small">Our founder's vision, carried out on the ground · the field research behind the portfolio</p></div>`); r.appendChild(c);
   return (t) => {
     kb(p, t, 9.6, 1.0, 1.12, 0, 20); p.style.opacity = eo(ramp(t, 0, 1.2));
     fade(c.querySelector(".kick"), t, .5); rise(c.querySelector("h2"), t, .8, .1, 1.1); fade(c.querySelector(".quote"), t, 3.2, 1.2, 20); fade(c.querySelector(".small"), t, 5.2, 1);

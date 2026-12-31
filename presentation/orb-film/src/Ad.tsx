@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AbsoluteFill, cancelRender, continueRender, delayRender, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { css, DIM, Figure, num, PALE, Pinned, Spoken } from "./Film";
 import { beside, S } from "./stage";
@@ -8,9 +8,9 @@ import { createWorld, type World } from "./world";
 
 /** Type sizes and the clear area per screen. The tall layout keeps out of the bands where apps draw their own buttons. */
 const LAYOUT = {
-  wide: { x: 120, top: 104, say: 84, big: 208, money: 150, label: 44, low: 96, open: 372, logo: 760, logoTop: 214, sub: 54, fine: 24 },
-  feed: { x: 72, top: 84, say: 84, big: 200, money: 132, label: 44, low: 110, open: 84, logo: 720, logoTop: 250, sub: 50, fine: 24 },
-  tall: { x: 84, top: 290, say: 82, big: 210, money: 130, label: 46, low: 430, open: 290, logo: 760, logoTop: 470, sub: 50, fine: 26 },
+  wide: { x: 120, top: 104, say: 84, big: 208, money: 150, label: 44, low: 96, open: 372, close: 104, closeTop: 214, sub: 54, fine: 24 },
+  feed: { x: 72, top: 84, say: 84, big: 200, money: 132, label: 44, low: 110, open: 84, close: 80, closeTop: 230, sub: 50, fine: 24 },
+  tall: { x: 84, top: 290, say: 82, big: 210, money: 130, label: 46, low: 430, open: 290, close: 80, closeTop: 450, sub: 50, fine: 26 },
 };
 
 export const Ad: React.FC<{ shutter: boolean; partner: boolean }> = ({ shutter, partner }) => {
@@ -58,19 +58,12 @@ export const Ad: React.FC<{ shutter: boolean; partner: boolean }> = ({ shutter, 
       <Figure show={[18.15, 18.5, 20.4, 20.62]} value={`SAR ${(3.6 * lin(t, 18.15, 19.3)).toFixed(1)} billion`} label="of stock, at asking prices" style={at} size={l.money} />
       <Spoken size={l.say} out={[22.55, 22.85]} style={{ left: l.x, ...(narrow ? { top: l.top } : { bottom: 112 }) }} breaks={[["We are not here", 21.0, 21.7], ["to map a market.", 21.7, 22.5]]} />
       <Spoken size={l.say} out={[25.2, 25.7]} style={{ left: l.x, ...(narrow ? { top: l.top } : { bottom: 112 }) }} breaks={[["We are here", 22.9, 23.35], ["to move it.", 23.35, 23.9]]} />
-      <div style={{ ...fine, bottom: undefined, top: narrow ? l.top + l.big + 100 : l.top - 50, opacity: span(t, 12.0, 12.4) * (1 - span(t, 20.35, 20.62)) }}>AutoLink field census of Al Qadisiyah and Al Shifa, Riyadh</div>
+      <div style={{ ...fine, bottom: undefined, top: narrow ? l.top + l.big + 100 : l.top - 50, opacity: span(t, 12.0, 12.4) * (1 - span(t, 20.35, 20.62)) }}>Field census of Al Qadisiyah and Al Shifa, Riyadh</div>
       <div style={{ ...fine, textAlign: narrow ? "left" : "right", fontSize: l.fine - 4, opacity: 0.85 * (span(t, 5.5, 6.1) * (1 - span(t, 7.0, 7.3)) + span(t, AD_CUTS[1], 21.0) * (1 - span(t, 23.2, 23.8))) }}><span style={{ background: "rgba(0,0,0,.72)", padding: "4px 10px", borderRadius: 6, color: PALE }}>Map data © OpenStreetMap contributors</span></div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: l.logoTop + (partner ? 10 : 34), textAlign: "center", color: PALE }}>
-        <Img src={staticFile("autolink-lockup.png")} style={{ width: l.logo, opacity: span(t, 26.15, 26.6), transform: `translateY(${(1 - span(t, 26.15, 26.7)) * 20}px)` }} />
-        {partner ? (
-          <div style={{ marginTop: 48, opacity: span(t, 26.6, 27.1), transform: `translateY(${(1 - span(t, 26.6, 27.2)) * 16}px)` }}>
-            <div style={{ fontSize: l.sub * 0.62, fontWeight: 500, color: DIM, letterSpacing: "-0.01em" }}>in association with</div>
-            <div style={{ fontSize: l.sub * 1.3, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.2 }}>MSG Horizons</div>
-          </div>
-        ) : null}
-        <div style={{ position: "relative", height: l.sub * 2.4, marginTop: partner ? 44 : 52 }}>
-          <Spoken size={partner ? l.sub * 0.8 : l.sub} out={ends} style={{ left: 0, right: 0, top: 0, textAlign: "center" }} breaks={narrow && !partner ? [["From the showroom floor,", 27.35, 28.05], ["to KAFD.", 28.25, 28.75]] : [["From the showroom floor, to KAFD.", 27.35, 28.75]]} />
-        </div>
+      <Spoken size={l.close} out={ends} style={{ left: 0, right: 0, top: l.closeTop, textAlign: "center" }} breaks={narrow ? [["From the showroom floor,", 26.6, 27.6], ["to KAFD.", 27.6, 28.1]] : [["From the showroom floor, to KAFD.", 26.6, 28.1]]} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: l.closeTop + l.close * (narrow ? 2.7 : 1.62), textAlign: "center", color: PALE, opacity: span(t, 27.2, 27.8), transform: `translateY(${(1 - span(t, 27.2, 27.9)) * 16}px)` }}>
+        <div style={{ fontSize: l.sub * 0.84, fontWeight: 500, letterSpacing: "-0.02em" }}>Riyadh Sub-Dealer Portfolio</div>
+        {partner ? <div style={{ fontSize: l.sub * 0.84, fontWeight: 500, letterSpacing: "-0.02em", marginTop: 10 }}><span style={{ color: DIM }}>in association with</span> <b style={{ fontWeight: 600 }}>MSG Horizons</b></div> : null}
       </div>
     </AbsoluteFill>
   );

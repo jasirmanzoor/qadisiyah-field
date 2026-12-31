@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import records from "../public/showrooms.json";
 import sets from "./sets.json";
@@ -188,7 +188,7 @@ export const Film: React.FC<{ shutter: boolean }> = ({ shutter }) => {
         <Spoken size={76} out={[90.75, 91.1]} style={{ left: 120, top: 430 }} breaks={[["No one else", 89.4, 89.95], ["holds this.", 89.95, 90.5]]} />
         <Spoken size={68} out={[94.0, 94.5]} style={{ left: 120, top: 390 }} breaks={[["The largest", 91.02, 91.6], ["sub-dealer mapping", 91.6, 92.5], ["of its kind,", 92.5, 93.1], ["on one standard.", 93.35, 94.1]]} />
         <Spoken size={84} out={[98.3, 98.7]} style={{ left: 120, top: 430 }} breaks={[["And it is", 96.4, 96.8], ["already moving.", 96.8, 97.5]]} />
-        {([[0, 20, <>signed with AutoLink<br />in one month</>, 99.3], [1, 16, <>out for<br />signature</>, 101.95], [2, 64, <>in the pipeline</>, 104.55]] as const).map(([g, n, label, a]) => {
+        {([[0, 20, <>signed in<br />one month</>, 99.3], [1, 16, <>out for<br />signature</>, 101.95], [2, 64, <>in the pipeline</>, 104.55]] as const).map(([g, n, label, a]) => {
           const p = world ? world.project(t, groupTop(g)) : { x: 0, y: 0 };
           const show = span(t, a, a + 0.45) * (1 - span(t, 106.5, 106.95));
           return show > 0 ? (
@@ -203,10 +203,8 @@ export const Film: React.FC<{ shutter: boolean }> = ({ shutter }) => {
         <div style={{ position: "absolute", left: 120, right: 120, bottom: 92, fontSize: 32, fontWeight: 500, color: DIM, letterSpacing: "-0.01em", opacity: span(t, 116.6, 117.3) * (1 - span(t, 119.7, 120.2)) }}>Banks and finance companies. Partnerships in progress.</div>
         <Spoken size={84} out={[123.45, 123.8]} style={{ left: 120, bottom: 112 }} breaks={[["We are not here", 121.8, 122.5], ["to map a market.", 122.5, 123.3]]} />
         <Spoken size={84} out={[126.1, 126.7]} style={{ left: 120, bottom: 112 }} breaks={[["We are here", 123.7, 124.15], ["to move it.", 124.15, 124.7]]} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", opacity: span(t, 127.5, 128.3), transform: `translateY(${(1 - span(t, 127.5, 128.3)) * 20}px)` }}>
-          <Img src={staticFile("autolink-lockup.png")} style={{ width: 760 }} />
-        </div>
-        <Spoken size={54} out={[140, 141]} style={{ left: 0, right: 0, top: 500, textAlign: "center" }} breaks={[["From the showroom floor, to KAFD.", 128.5, 129.9]]} />
+        <Spoken size={104} out={[140, 141]} style={{ left: 0, right: 0, top: 236, textAlign: "center" }} breaks={[["From the showroom floor, to KAFD.", 127.6, 129.1]]} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 404, textAlign: "center", fontSize: 45, fontWeight: 500, letterSpacing: "-0.02em", color: PALE, opacity: span(t, 128.6, 129.3), transform: `translateY(${(1 - span(t, 128.6, 129.4)) * 16}px)` }}>Riyadh Sub-Dealer Portfolio</div>
         <div style={{ position: "absolute", right: 48, bottom: 36, fontSize: 17, color: DIM, opacity: 0.8 * (span(t, 6.2, 6.8) * (1 - span(t, 8, 8.5)) + span(t, 13.8, 14.4) * (1 - span(t, 25.2, 25.8)) + span(t, 121.2, 121.8) * (1 - span(t, 124, 124.6))) }}>Imagery Esri. Buildings © OpenStreetMap contributors.</div>
       </AbsoluteFill>
       <Audio src={staticFile("audio/mix.wav")} />

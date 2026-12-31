@@ -7,7 +7,7 @@ import * as THREE from "three";
  * - the fragment shader read `pointLightPosition` while the material set `pointLightPos`, so the light never
  *   moved; both now use `pointLightPos`
  * - THREE.Color cannot parse "hsl(var(--sky-300))" (CSS variables are not resolved), so the colour is a prop,
- *   defaulting to AutoLink orange
+ *   defaulting to brand orange
  * - typed refs, and the renderer and geometry are disposed on unmount
  */
 

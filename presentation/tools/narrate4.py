@@ -16,7 +16,7 @@ LINES += [(Z + 1.4, "It starts in the Kingdom of Saudi Arabia."),
           (Z + 18.6, "Thirty-four kilometres south, Al Shiffa."),
           (M + .7, "For every ten cars sold, four more ready buyers walk away when financing falls through."),
           (K + .7, "From the showroom floor, to our headquarters in the King Abdullah Financial District."),
-          (C + .9, "AutoLink. The Riyadh Sub-Dealer Portfolio.")]
+          (C + .9, "The Riyadh Sub-Dealer Portfolio.")]
 LINES.sort()
 VOICE = sys.argv[1] if len(sys.argv) > 1 else "af_heart"
 OUT = os.path.join(V, "vo4_" + VOICE); os.makedirs(OUT, exist_ok=True)

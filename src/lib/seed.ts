@@ -45,7 +45,7 @@ export function pipelineFromTraining(flags: DealershipFlags): PipelineStage | nu
 
 export function followupFromTraining(flags: DealershipFlags, nameEn: string): string | null {
   if (flags.trainingStage === "scheduled" || flags.trainingPriority === "scheduled") {
-    return `Scheduled AutoLink visit — ${nameEn}`;
+    return `Scheduled visit — ${nameEn}`;
   }
   if (flags.trainingStage === "hold") {
     return flags.trainingNote?.trim()

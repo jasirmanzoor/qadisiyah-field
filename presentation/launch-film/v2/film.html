@@ -18,7 +18,7 @@ const B = .5, DUR = 15;
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let T = 0;
 
-/* ---------- colour: Autolink oranges + black + warm white ---------- */
+/* ---------- colour: oranges + black + warm white ---------- */
 const cO = [255, 106, 0], cR = [255, 61, 0], cA = [255, 154, 46], cW = [244, 239, 234], cK = [0, 0, 0];
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const mixc = (a, b, p) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p];
@@ -232,7 +232,7 @@ function drawCardContent(t) {          // card space: (0,0) top-left, 1000 wide
   return Hc;
 }
 
-/* ---------- the Autolink mark (three diamonds, from the brand SVG) ---------- */
+/* ---------- the closing shape: three diamonds ---------- */
 const DIA = [ // [centre x, centre y, half-width, half-height] in the 28-unit viewBox, with colour
   { c: [14, 8], h: [6.3, 6.4], col: cO },
   { c: [6.4, 15.7], h: [6.3, 6.4], col: cR },
@@ -522,8 +522,8 @@ function sceneWall(t) {                     // bar 7 + end: the wall of 520 reco
 function sceneType(t) {
   roll('RIYADH’S CAR MARKET.', { x: 960, y: 196, size: 116, wt: 900, ls: -3, align: 'center', tin: 13.0, tout: 14.0, stag: .016 });
   roll('MEASURED.', { x: 960, y: 322, size: 116, wt: 900, ls: -3, align: 'center', col: css(cO), tin: 13.5, tout: 14.0, stag: .022 });
-  roll('AUTOLINK', { x: 960, y: 745, size: 124, wt: 900, ls: 10, align: 'center', tin: 14.0, tout: 14.5, stag: .02 });
-  roll('SUB-DEALER PORTFOLIO · RIYADH', { x: 960, y: 812, size: 24, wt: 600, ls: 8, align: 'center', col: css(cW, .6), tin: 14.08, tout: 14.5, stag: .006 });
+  roll('SUB-DEALER PORTFOLIO', { x: 960, y: 740, size: 104, wt: 900, ls: -1, align: 'center', tin: 14.0, tout: 14.5, stag: .02 });
+  roll('AL QADISIYAH · AL SHIFA', { x: 960, y: 812, size: 24, wt: 600, ls: 8, align: 'center', col: css(cW, .6), tin: 14.08, tout: 14.5, stag: .006 });
 }
 function sceneNouns(t) {
   if (t < 2.5 || t > 4.6) return;

@@ -5,11 +5,9 @@ const M = 160;                          // left margin
 const ln = (L, i) => L[Math.min(i, L.length - 1)].t;
 const lend = (L, i) => L[Math.min(i, L.length - 1)].t + L[Math.min(i, L.length - 1)].dur;
 function push(lt, D, amt = .04, cx = W / 2, cy = H / 2) { const s = 1 + amt * clamp(lt / D); X.translate(cx, cy); X.scale(s, s); X.translate(-cx, -cy); }
-function lockup(x, y, h, a = 1, tin = 0) {
-  const im = IMG.lockup; if (!im) return; const p = S(lt - tin, 120); if (p < .004) return;
-  const w = h * im.width / im.height;
-  X.save(); X.globalAlpha = a * p;
-  X.translate(x, y + (1 - p) * 24); X.scale(.92 + .08 * p, .92 + .08 * p); X.drawImage(im, -w / 2, -h / 2, w, h); X.restore();
+function lockup(x, y, h, a = 1, tin = 0) {   // the project's name, set in type
+  const p = S(lt - tin, 120); if (p < .004) return;
+  X.save(); X.globalAlpha = a * p; X.translate(x, y + (1 - p) * 24); font(h * .7, 700); X.textAlign = 'center'; X.fillStyle = rgba(COL.ink); X.fillText('Riyadh Sub-Dealer Portfolio', 0, h * .25); X.restore();
 }
 
 /* ---------- Hyperspeed: tail lights away from us, headlights toward us, on a dark road ---------- */
@@ -207,7 +205,7 @@ SCENES.A2 = (lt, D, L) => {
 BGS.A2 = () => ({ w: [.55, 0, 0, 0], c1: COL.flame, c2: COL.lit, amp: .8 });
 function ei(x) { return x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, 10 * (x - 1)); }
 
-// ---- the answer: AutoLink brings the finance to the floor
+// ---- the answer: bring the finance to the floor
 function answer(lt, D, L, full) {
   push(lt, D, .03);
   const t0 = ln(L, 0);
@@ -273,7 +271,7 @@ SCENES.A4 = (lt, D, L) => {
   X.restore();
   X.restore();
 };
-function lockupMini(x, y) { const im = IMG.lockup; if (!im) return; const h = 34; X.drawImage(im, x, y - h / 2, h * im.width / im.height, h); }
+function lockupMini(x, y) { X.save(); font(26, 700); X.textAlign = 'left'; X.fillStyle = rgba(COL.ink); X.fillText('Dealer portal', x, y + 9); X.restore(); }
 BGS.A4 = () => ({ w: [0, .35, 0, .25], c1: COL.teal, c2: COL.shf, amp: .8 });
 
 // ---- A5: training the sales team (CardSwap of the four rules)
@@ -332,7 +330,7 @@ BGS.A6 = () => ({ w: [.2, .45, 0, .25], c1: COL.teal, c2: COL.lit, amp: .75 });
 function signed(lt, D, L, mode) {
   push(lt, D, .03);
   const t0 = ln(L, 0) + .1;
-  eyebrow(mode === 'B' ? 'TRACTION' : 'SIGNED WITH AUTOLINK', { x: M, y: 220, tin: .1 });
+  eyebrow(mode === 'B' ? 'TRACTION' : 'SIGNED', { x: M, y: 220, tin: .1 });
   count(0, 20, { x: M, y: 520, size: 300, t0, dur: 1.2, tin: t0 - .2, col: COL.ink });
   line(mode === 'T' ? 'showrooms signed in the first month' : 'showrooms signed', { x: M + 8, y: 600, size: 40, wt: 500, col: COL.fog, tin: t0 + .3, stag: .01 });
   line('Names withheld · under NDA', { x: M + 8, y: 660, size: 24, wt: 500, ls: 2, col: COL.fog, a: .6, tin: t0 + .6, stag: .006 });

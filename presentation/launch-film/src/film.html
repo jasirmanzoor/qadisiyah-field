@@ -24,7 +24,7 @@ body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialias
 #period{display:inline-block;width:34px;height:34px;margin-left:8px}
 /* header */
 #hdr{left:0;top:0;width:1920px;height:84px}
-#hlogo{left:40px;top:26px;width:131px;height:34px;background:url(lockup.png) 0 0/131px auto no-repeat;filter:grayscale(1) brightness(1.6)}
+#hlogo{left:40px;top:31px;font-size:18px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 #hlbl{left:0;width:1920px;top:32px;text-align:center}
 .pill{top:22px;height:40px;border-radius:999px;font-size:16px;font-weight:500;display:flex;align-items:center;padding:0 20px;gap:10px}
 #pch{left:1612px;border:1px solid rgba(243,237,231,.2)}
@@ -68,12 +68,10 @@ body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialias
 .tl{top:772px;font-size:20px;font-weight:500;color:var(--dim);white-space:nowrap}
 .tl b{color:var(--ink);font-weight:600}
 /* end */
-#wm{left:523px;top:268px;width:873px;height:104px;background:url(lockup.png) 0 0/873px auto no-repeat}
-#ait{left:828px;top:433px;width:328px;height:56px;background:url(lockup.png) -305px -165px/873px auto no-repeat}
+#wm{left:0;top:282px;width:1920px;height:130px;text-align:center;font-size:108px;font-weight:600;letter-spacing:-.05em;line-height:130px}
 #fT{left:0;width:1920px;top:578px;text-align:center;font-size:30px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
 #fM{left:0;width:1920px;top:640px;text-align:center;font-size:64px;font-weight:600;letter-spacing:-.04em}
 #fS{left:0;width:1920px;top:734px;text-align:center;font-size:28px;color:var(--dim)}
-#fU{left:0;width:1920px;top:912px;text-align:center;font-size:24px;font-weight:500;letter-spacing:.02em;color:var(--dim)}
 #fY{left:0;width:1920px;top:836px;text-align:center;font-size:40px;font-weight:500;letter-spacing:-.02em}
 /* through-line */
 .obj{left:0;top:0;background:var(--ac)}
@@ -91,7 +89,7 @@ body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialias
 
 <div id="hdr" class="a">
   <div class="a" style="left:0;top:0;width:1920px;height:84px;overflow:hidden"><div id="hin" class="a" style="left:0;top:0;width:1920px;height:84px">
-    <div id="hlogo" class="a"></div>
+    <div id="hlogo" class="a">Sub-Dealer Portfolio</div>
     <div id="hlbl" class="a cap"><span class="m"><span class="mi" id="hl0">08 &nbsp;Every showroom, pinned</span></span></div>
     <div id="hlbl2" class="a cap" style="left:0;width:1920px;top:32px;text-align:center"><span class="m"><span class="mi" id="hl1">05 &nbsp;At a glance</span></span></div>
     <div id="hlbl3" class="a cap" style="left:0;width:1920px;top:32px;text-align:center"><span class="m"><span class="mi" id="hl2">11 &nbsp;Market size</span></span></div>
@@ -147,13 +145,11 @@ body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialias
 <div id="tl1" class="a tl" style="left:997px"><span class="m"><span class="mi" id="tl1i"><b>Conservative</b> · 15.7B</span></span></div>
 <div id="tl2" class="a tl" style="left:1680px"><span class="m"><span class="mi" id="tl2i"><b>Full pace</b> · 28.5B</span></span></div>
 
-<div id="wm" class="a"></div>
-<div id="ait" class="a"></div>
-<div id="fT" class="a"><span class="m"><span class="mi" id="ft0">Riyadh Sub-Dealer Portfolio</span></span></div>
+<div id="wm" class="a">Riyadh Sub-Dealer Portfolio</div>
+<div id="fT" class="a"><span class="m"><span class="mi" id="ft0">Al Qadisiyah &nbsp;·&nbsp; Al Shifa</span></span></div>
 <div id="fM" class="a"><span class="m"><span class="mi" id="fm0">520 showrooms</span></span> <span class="m"><span class="mi" id="fm1">surveyed and mapped.</span></span></div>
 <div id="fS" class="a"><span class="m"><span class="mi" id="fs0">31,869 cars counted · SAR 15.7B a year in sub-dealer sales</span></span></div>
 <div id="fY" class="a"><span class="m"><span class="mi" id="fy0">Thank you.</span></span></div>
-<div id="fU" class="a"><span class="m"><span class="mi" id="fu0">autolinkdealerportfolio.vercel.app</span></span></div>
 
 <div id="obj2" class="a obj"></div>
 <div id="obj" class="a obj"></div>
@@ -163,7 +159,7 @@ body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialias
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const BEAT = .5, DUR = 40;
+const BEAT = .5, DUR = 40, RULE_Y = 458; // the teal rule under the closing title
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, p) => a + (b - a) * p;
 // damped spring step response, small overshoot
@@ -245,7 +241,7 @@ function measure() {
   A.chip = [0, 1, 2].map(i => L($("c" + i)));
   const b = L($("bar")); A.bar = b;
   A.xv = v => b.x + b.w * v / 30;
-  A.wm = L($("wm")); A.ait = L($("ait"));
+  A.wm = L($("wm"));
   A.nA = L($("cardA")); A.eN = L($("eN"));
 }
 
@@ -318,8 +314,8 @@ function build() {
     { t: 24.0, v: dot(A.bar.x, A.bar.y + 1, 26, 0), f: 1.25, z: .88 },
     { t: 25.0, v: t => { const c = curAt(t); return dot(clamp(c.x - 1, A.bar.x, xC), A.bar.y + 1, 26, 0); } },
     { t: 30.0, v: dot(xC, A.bar.y + 1, 26, 0) },
-    { t: 32.5, v: dot(960, A.ait.cy - 2, 26, 0), f: 1.1, z: .9 },
-    { t: 33.5, v: { x: 960, y: A.ait.cy - 2, w: 870, h: 14, r: 7, ring: 0 } },
+    { t: 32.5, v: dot(960, RULE_Y, 26, 0), f: 1.1, z: .9 },
+    { t: 33.5, v: { x: 960, y: RULE_Y, w: 870, h: 14, r: 7, ring: 0 } },
   ];
   // camera, desired effective scale D, stored as D/push
   const ck = (t, x, y, D, f, z) => ({ t, v: { x, y, s: D / push(t) }, f, z });
@@ -464,17 +460,15 @@ window.seek = function (t) {
 
   // ---- end card ----
   const wmp = t < 34.5 ? 0 : spr(t - 34.5, 1.2, .9);
-  $("wm").style.clipPath = `inset(${(104 * (1 - wmp)).toFixed(1)}px 0 0 0)`;
+  $("wm").style.clipPath = `inset(${(130 * (1 - wmp)).toFixed(1)}px 0 0 0)`;
   $("wm").style.transform = `translateY(${(26 * (1 - wmp)).toFixed(2)}px)`;
-  const aip = t < 34.3 ? 0 : spr(t - 34.3, 1.3, .9);
-  $("ait").style.clipPath = `inset(0 ${(50 * (1 - aip)).toFixed(2)}% 0 ${(50 * (1 - aip)).toFixed(2)}%)`;
-  mask("ft0", 35.0, null, t); mask("fm0", 35.5, null, t); mask("fm1", 35.8, null, t); mask("fs0", 36.5, null, t); mask("fy0", 37.5, null, t); mask("fu0", 38.5, null, t);
+  mask("ft0", 35.0, null, t); mask("fm0", 35.5, null, t); mask("fm1", 35.8, null, t); mask("fs0", 36.5, null, t); mask("fy0", 37.5, null, t);
 
   // ---- through-line object ----
   let o = ob;
   const split = t < 34.0 ? 0 : spr(t - 34.0, 1.3, .86);
   const LB = { x: 523 + 2 * .9, w: 965 * .45 + 16 }, RB = { x: 523 + 2 * .9 + 965 * .45, w: 965 * .45 };
-  const by = A.ait.y + (209 - 184) * .9 - 1;
+  const by = RULE_Y;
   const drawObj = (id, oo) => {
     const el = $(id);
     const ring = oo.ring || 0;

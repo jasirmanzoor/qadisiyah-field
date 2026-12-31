@@ -16,7 +16,7 @@ NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _MIND = Path("/workspace/attachments/Dealer MIND Map - Training.xlsx")
 _LATEST = Path("/workspace/attachments/Al Qadisiyah.xlsx")
 _PREV = Path("/workspace/attachments/Al Qadisiyah (8).xlsx")
-_GIS = Path("/workspace/attachments/AL QADISIYAH - SURVEY - Autolink- Al Qadisiyah - Dealers.xlsx.csv")
+_GIS = next(Path("/workspace/attachments").glob("AL QADISIYAH - SURVEY - *Al Qadisiyah - Dealers.xlsx.csv"), Path("/workspace/attachments/gis-survey.csv"))
 XLSX = _MIND if _MIND.exists() else (_LATEST if _LATEST.exists() else _PREV)
 OUT = Path("/workspace/src/lib/census-data.json")
 MARKET = (24.8260, 46.8230)
@@ -912,7 +912,7 @@ def overlay_gis(recs):
                 closed_n += 1
             elif g.get("lat") is not None and re.search(r"(?i)\bclosed\b", cur.get("notes") or ""):
                 cur["notes"] = re.sub(r"(?i)\bclosed\b", "", cur.get("notes") or "").strip()
-                extra = "GIS survey pin is live — previous sheet had no operating pin; restored from the Autolink GIS layer."
+                extra = "GIS survey pin is live — previous sheet had no operating pin; restored from the GIS survey layer."
                 if extra not in (cur.get("notes") or ""):
                     cur["notes"] = ((cur.get("notes") or "") + " " + extra).strip()
                 reopened += 1
@@ -1216,7 +1216,7 @@ def saleh_extra_row(unmatched):
         "onlinePct": hit["online"] if hit["online"] is not None else 0.5,
         "walkPct": hit["walk"] if hit["walk"] is not None else 0.5,
         "credRaw": hit["cred"] or "high",
-        "notes": (hit["notes"] or "") + " Active AutoLink user — trained basic level. Pulled from induction sheet.",
+        "notes": (hit["notes"] or "") + " Active user — trained basic level. Pulled from induction sheet.",
         "training": hit,
     }
 

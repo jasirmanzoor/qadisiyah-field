@@ -6,8 +6,6 @@
 html,body{margin:0;width:1440px;height:1152px;overflow:hidden;background:#f9fbfb}
 #gl{position:absolute;left:0;top:0;width:1440px;height:1152px}
 #txt{position:absolute;left:0;top:0;width:1440px;height:1152px;pointer-events:none}
-#badge{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 6px 22px rgba(26,33,51,.08),0 1px 2px rgba(26,33,51,.06);font:500 21px/1 Geist,sans-serif;color:#14161c;letter-spacing:-.01em;white-space:nowrap}
-#badge img{width:32px;height:32px;display:block}
 .ln{position:absolute;left:0;width:1440px;text-align:center;white-space:nowrap}
 #l1{top:104px;font:500 74px/1 Geist,sans-serif;letter-spacing:-.035em;color:#14161c}
 #l2{top:180px;font:italic 400 82px/1 ISerif,serif;letter-spacing:-.01em;color:#8b8b92}
@@ -16,7 +14,6 @@ html,body{margin:0;width:1440px;height:1152px;overflow:hidden;background:#f9fbfb
 <body>
 <canvas id="gl" width="1440" height="1152"></canvas>
 <div id="txt">
-  <div id="badge"><img src="tile.png" alt="">AutoLink</div>
   <div class="ln" id="l1"></div>
   <div class="ln" id="l2"></div>
 </div>
@@ -382,12 +379,11 @@ window.seek = function (t) {
   gl.finish();
 };
 // ---------------- title card text ----------------
-const l1 = document.getElementById("l1"), l2 = document.getElementById("l2"), badge = document.getElementById("badge");
+const l1 = document.getElementById("l1"), l2 = document.getElementById("l2");
 LINE1.split(" ").forEach((w, i, a) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w + (i < a.length - 1 ? " " : ""); l1.appendChild(s); });
 LINE2.split(" ").forEach((w, i, a) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w + (i < a.length - 1 ? " " : ""); l2.appendChild(s); });
 function word(el, t0, t) { const p = clamp((t - t0) / .34), e = 1 - Math.pow(1 - p, 3); el.style.opacity = e.toFixed(3); el.style.transform = `translateY(${(16 * (1 - e)).toFixed(2)}px)`; el.style.filter = p >= 1 ? "none" : `blur(${(12 * (1 - e)).toFixed(2)}px)`; }
 function text(t) {
-  const b = clamp((t - 10.02) / .3); badge.style.opacity = (b * b * (3 - 2 * b)).toFixed(3);
   [...l1.children].forEach((s, i) => word(s, 10.12 + i * .06, t));
   [...l2.children].forEach((s, i) => word(s, 10.36 + i * .05, t));
 }

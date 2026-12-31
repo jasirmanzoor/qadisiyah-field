@@ -32,7 +32,7 @@ export function CeoPage() {
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "autolink-field-brief.csv";
+    a.download = "field-brief.csv";
     a.click();
   }
 

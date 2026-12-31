@@ -1,7 +1,7 @@
 #!/bin/bash
-# Re-record the deck excerpts with the official AutoLink lockup in the corner. usage: recall6.sh worker nworkers
+# Re-record the deck excerpts with the project name in the corner. usage: recall6.sh worker nworkers
 cd "$(dirname "$0")/.."
-export EXTRA_CSS=" .kbar .brand svg, .kbar .brand span { display: none !important; } .kbar .brand { display: block !important; width: 150px; height: 28px; background: url(brand/autolink-lockup.png) left center / contain no-repeat; }"
+export EXTRA_CSS=" .kbar .brand svg { display: none !important; }"
 i=0
 while read id start dur holds; do
   if [ $((i % $2)) -eq $1 ] && [ ! -f vid/b_seg_$id/done ]; then

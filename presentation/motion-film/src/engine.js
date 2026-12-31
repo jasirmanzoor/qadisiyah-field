@@ -1,5 +1,5 @@
 'use strict';
-// Motion engine for the AutoLink films. Every pixel is a pure function of time: window.seek(t) draws the frame.
+// Motion engine for the films. Every pixel is a pure function of time: window.seek(t) draws the frame.
 // React Bits looks (SplitText, BlurText, ShinyText, CountUp, RotatingText, TextType, StarBorder, SpotlightCard,
 // CardSwap, Hyperspeed, Aurora, LightRays, Threads, DotGrid) are re-made here as functions of t, because the
 // originals run on timers and mouse input, which a frame-exact render cannot use.

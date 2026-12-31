@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>AutoLink Two-Part Film</title>
+<html><head><meta charset="utf-8"><title>Two-Part Film</title>
 <style>
 @font-face{font-family:IT;src:url(f/it400.ttf);font-weight:400}
 @font-face{font-family:IT;src:url(f/it500.ttf);font-weight:500}
@@ -129,20 +129,9 @@ function panels(root, srcs, t0, t1, opt = {}) {
     kbSet(k, p, { s: 1.12, y: i % 2 ? -.6 : .6 }, { s: 1.02, y: i % 2 ? .6 : -.6 });
   });
 }
-function lockup(root, cx, y, w) {
-  const k = w / 970;
-  const g = $(`<div class="a" style="left:${cx - w / 2}px;top:${y}px;width:${w}px;height:${247 * k}px"></div>`);
-  const wm = $(`<div class="a" style="left:0;top:0;width:${w}px;height:${114 * k}px;background:url(../mf/lockup.png) 0 0/${w}px auto no-repeat"></div>`);
-  const ai = $(`<div class="a" style="left:${339 * k}px;top:${184 * k}px;width:${363 * k}px;height:${60 * k}px;background:url(../mf/lockup.png) ${-339 * k}px ${-184 * k}px/${w}px auto no-repeat"></div>`);
-  const b1 = $(`<div class="a" style="left:${2 * k}px;top:${201 * k}px;width:${238 * k}px;height:${16 * k}px;border-radius:${8 * k}px;background:var(--ac);transform-origin:100% 50%"></div>`);
-  const b2 = $(`<div class="a" style="left:${747 * k}px;top:${201 * k}px;width:${220 * k}px;height:${16 * k}px;border-radius:${8 * k}px;background:var(--ac);transform-origin:0 50%"></div>`);
-  [wm, ai, b1, b2].forEach((e) => g.appendChild(e)); root.appendChild(g);
-  return (t, t0) => {
-    const pb = eo5(ramp(t, t0, .9)), pa = eo5(ramp(t, t0 + .35, .8)), pw = eo5(ramp(t, t0 + .6, 1.0));
-    b1.style.transform = `scaleX(${pb.toFixed(4)})`; b2.style.transform = `scaleX(${pb.toFixed(4)})`;
-    ai.style.clipPath = `inset(0 ${(50 * (1 - pa)).toFixed(2)}% 0 ${(50 * (1 - pa)).toFixed(2)}%)`;
-    wm.style.clipPath = `inset(${(100 * (1 - pw)).toFixed(2)}% 0 0 0)`; wm.style.transform = `translate3d(0,${(18 * (1 - pw)).toFixed(2)}px,0)`;
-  };
+function lockup(root, cx, y, w) {   // the project's name, set in type
+  const g = $(`<div class="a" style="left:${cx - w}px;top:${y}px;width:${2 * w}px;text-align:center;font-size:${Math.round(w * .13)}px;font-weight:600;letter-spacing:-.045em;line-height:1.2">${words("Riyadh Sub-Dealer Portfolio")}</div>`); root.appendChild(g);
+  return (t, t0) => reveal(g, t, t0, null, .06);
 }
 
 // ---------- scenes ----------
@@ -161,7 +150,7 @@ DEF.A1 = (root, sc) => {
   const s3 = $(`<div class="a" style="inset:0"></div>`); root.appendChild(s3);
   const s3f = shotList(s3, [{ t0: l3 - .15, t1: D, src: P("bp3/sclass.jpg"), a: { s: 1.02, x: .2 }, b: { s: 1.12, x: -.2 }, din: .7 }]);
   shadeBottom(root, .7);
-  const kick = $(`<div class="a kick" style="left:120px;top:96px">${words("AutoLink · For our dealer partners")}</div>`); root.appendChild(kick);
+  const kick = $(`<div class="a kick" style="left:120px;top:96px">${words("For our dealer partners")}</div>`); root.appendChild(kick);
   const q = $(`<div class="a h1 lt" style="max-width:1300px">${words("How will I <em>pay?</em>")}</div>`); root.appendChild(q);
   return (t) => {
     s1(t); pv.style.visibility = t > l2 - .2 && t < l3 + .8 ? "visible" : "hidden"; pn(t); s3f(t);
@@ -205,9 +194,9 @@ DEF.A4 = (root, sc) => {
   const sh = shotList(root, [{ t0: 0, t1: l1 - .3, src: P("bp3/train1.jpg"), a: { s: 1.04, x: .4, y: -.3 }, b: { s: 1.14, x: -.1, y: -.5 }, din: .6 }]);
   shadeLeft(root, .7);
   const t1 = $(`<div class="a h2 lt" style="bottom:120px">${words("Financing comes <em>to your floor.</em>")}</div>`); root.appendChild(t1);
-  // the dealer portal, step by step (step names from AutoLink's dealer guide)
+  // the dealer portal, step by step (step names from the dealer guide)
   const pg = $(`<div class="a" style="inset:0;background:var(--bg)"></div>`); root.appendChild(pg);
-  const kick = $(`<div class="a kick" style="left:120px;top:120px">${words("The AutoLink dealer portal")}</div>`); pg.appendChild(kick);
+  const kick = $(`<div class="a kick" style="left:120px;top:120px">${words("The dealer portal")}</div>`); pg.appendChild(kick);
   const steps = [["01", "Log in"], ["02", "Dashboard"], ["03", "Submit the buyer's request"], ["04", "Track it, step by step"]];
   const line = $(`<div class="a" style="left:150px;top:420px;width:1000px;height:2px;background:var(--faint);transform-origin:0 50%"></div>`); pg.appendChild(line);
   const prog = $(`<div class="a" style="left:150px;top:420px;width:1000px;height:2px;background:var(--ac);transform-origin:0 50%"></div>`); pg.appendChild(prog);
@@ -325,7 +314,7 @@ DEF.B1 = (root, sc) => {
   const seq = $(`<div class="ph"><img style="width:1920px;height:1080px"><img style="width:1920px;height:1080px"></div>`); root.appendChild(seq);
   const [ia, ib] = seq.querySelectorAll("img");
   shadeBottom(root, .6);
-  const k = $(`<div class="a kick" style="left:120px;top:96px">${words("AutoLink · What we have built")}</div>`); root.appendChild(k);
+  const k = $(`<div class="a kick" style="left:120px;top:96px">${words("What we have built")}</div>`); root.appendChild(k);
   const h = $(`<div class="a h1 lt">${words("No one had ever <em>counted them.</em>")}</div>`); root.appendChild(h);
   const fn = (n) => `../vid/zoom1/f${String(n).padStart(5, "0")}.jpg`;
   return (t) => {
@@ -488,7 +477,7 @@ DEF.B8 = (root, sc) => {
   const pn = panels(root, [P("photos/kafd-skyline.jpg"), P("photos/hq-kafd.jpg"), P("photos/kafd-palm.jpg")], 0, D, { stag: .3 });
   const dk = $(`<div class="a" style="inset:0;background:rgba(6,3,2,.66)"></div>`); root.appendChild(dk);
   const q = $(`<div class="a" style="left:160px;top:250px;width:1600px;font-family:IS,serif;font-style:italic;font-size:96px;line-height:1.08;letter-spacing:-.01em">${words("“We are not here to map a market. We are here to <span class='ac'>move it.</span> For every dealer, every buyer, every lender.”", "it")}</div>`); root.appendChild(q);
-  const by = $(`<div class="a kick" style="left:162px;top:820px">${words("Founder & CEO · AutoLink")}</div>`); root.appendChild(by);
+  const by = $(`<div class="a kick" style="left:162px;top:820px">${words("Founder & CEO")}</div>`); root.appendChild(by);
   return (t) => { pn(t); fade(dk, t, 1.2, null, 1.0); reveal(q, t, L1 - .2, null, .11); reveal(by, t, Le(sc, 1) - .3, null, .03); };
 };
 DEF.B9 = (root, sc) => {
@@ -497,7 +486,7 @@ DEF.B9 = (root, sc) => {
   // portrait photo: framed in a soft field, not stretched full-bleed
   root.innerHTML = ""; const bg = $(`<div class="a" style="inset:0;background:var(--bg)"></div>`); root.appendChild(bg);
   const lk = lockup(root, 960, 300, 700);
-  const t1 = $(`<div class="a" style="left:0;width:1920px;top:600px;text-align:center;font-size:30px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)">${words("Riyadh Sub-Dealer Portfolio")}</div>`); root.appendChild(t1);
+  const t1 = $(`<div class="a" style="left:0;width:1920px;top:600px;text-align:center;font-size:30px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)">${words("Al Qadisiyah · Al Shifa")}</div>`); root.appendChild(t1);
   const t2 = $(`<div class="a h2" style="left:0;width:1920px;top:660px;text-align:center">${words("From the showroom floor, <em class='ac'>to KAFD.</em>")}</div>`); root.appendChild(t2);
   const t3 = $(`<div class="a body" style="left:0;width:1920px;top:780px;text-align:center;font-size:26px">${words("520 showrooms · 516 pinned · 31,944 cars · 20 dealers signed in month one")}</div>`); root.appendChild(t3);
   return (t) => { lk(t, .3); reveal(t1, t, 1.3, null, .03); reveal(t2, t, Lt(sc, 0) + .9, null, .07); reveal(t3, t, Lt(sc, 0) + 2.4, null, .02); };

@@ -8,7 +8,7 @@ run = lambda *a: subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr
 
 # v2: the field story wraps the data. Act I and Act III are rendered scenes; data excerpts are reused as recorded.
 # v4: the globe and city excerpts give way to one calibrated globe-to-block zoom; the market-size excerpt holds on its
-# derivation long enough to read; the KAFD headquarters close returns before the AutoLink end card.
+# derivation long enough to read; the KAFD headquarters close returns before the end card.
 # v6: excerpts re-recorded with the official logo; a pinned-map scene after the zoom; a clean KAFD finale.
 # v7: field-photo opening (Slide Image), top-end cars (Slide Image), 98% and 11-of-13 on CommitGrid, one-shot KAFD.
 # Director's cut: the v3/v4 spine, photo-only opening, the founder's line, the calibrated zoom, every showroom pinned,

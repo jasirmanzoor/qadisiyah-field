@@ -4516,7 +4516,7 @@
         "informationCredibility": "medium",
         "street": "",
         "financingWorkaround": "",
-        "notes": "GIS survey pin is live — previous sheet had no operating pin; restored from the Autolink GIS layer."
+        "notes": "GIS survey pin is live — previous sheet had no operating pin; restored from the GIS survey layer."
       },
       "step": 7
     },

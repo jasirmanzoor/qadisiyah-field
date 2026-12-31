@@ -12,7 +12,7 @@ def get(x, y):
     if os.path.exists(p) and os.path.getsize(p) > 0: return
     url = f'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{Z}/{y}/{x}'
     for k in range(5):
-        try: open(p, 'wb').write(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'autolink-film/1.0'}), timeout=40).read()); return
+        try: open(p, 'wb').write(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'field-film/1.0'}), timeout=40).read()); return
         except Exception as e: err = e
     print('FAIL', x, y, err)
 chunks = []

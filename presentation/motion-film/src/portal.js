@@ -1,5 +1,5 @@
 'use strict';
-// The AutoLink Dealer Portal, rebuilt as vector layers from the real screens (dealer SOP deck + portal screenshots):
+// The Dealer Portal, rebuilt as vector layers from the real screens (dealer SOP deck + portal screenshots):
 // the login card (English / العربية / 中文), the sidebar (Loans: Applications, Estimator, Application Form, Model Library,
 // Inventory, Products; Account: Security Center), the Loan Estimator, the eight-step application form and the Model Library.
 // Shown as in the live portal (cleared for sub-dealer audiences): dealer, user, application number and financer offers.
@@ -17,11 +17,7 @@ function flagUK(x, y, w, h) {
   X.fillStyle = '#c8102e'; X.fillRect(x + w * .44, y, w * .12, h); X.fillRect(x, y + h * .41, w, h * .18); X.restore();
 }
 function flagSA(x, y, w, h) { X.fillStyle = '#165b33'; rr(x, y, w, h, 3); X.fill(); X.fillStyle = 'rgba(255,255,255,.85)'; X.fillRect(x + w * .25, y + h * .38, w * .5, h * .1); X.fillRect(x + w * .3, y + h * .62, w * .4, h * .06); }
-function logoSmall(x, y, h, wordCol = PB.navy) {
-  if (!IMG.loopmark || !IMG.wordmark) return;
-  const lw = h * IMG.loopmark.width / IMG.loopmark.height; X.drawImage(IMG.loopmark, x, y, lw, h);
-  const wh = h * .66, ww = wh * IMG.wordmark.width / IMG.wordmark.height; X.drawImage(tinted(IMG.wordmark, wordCol), x + lw + h * .06, y + h * .2, ww, wh);
-}
+function logoSmall(x, y, h, wordCol = PB.navy) { X.save(); X.font = `700 ${Math.round(h * .5)}px ${FAM.s}`; X.textAlign = 'left'; X.fillStyle = rgba(wordCol); X.fillText('Dealer portal', x, y + h * .68); X.restore(); }
 function langPill(x, y, lang) {   // the language control: label + flag
   X.fillStyle = '#fff'; rr(x, y, 190, 46, 23); X.fill(); X.strokeStyle = rgba(PB.line); X.lineWidth = 1.5; X.stroke();
   uiText('⌃', x + 18, y + 31, 16, PB.mute, 500);
@@ -232,17 +228,10 @@ SC2.A4 = (lt, D, L) => {
   inkLine('or Chinese.', { x: MX, y: 810, size: 40, wt: 900, col: C2.blue, tin: t1 + .2, stag: .008 });
 };
 
-/* ---------------- the close: the AutoLink key visual ---------------- */
+/* ---------------- the close ---------------- */
 function brandClose(lt, tc, D, tag) {
   const u = lt - tc; if (u < 0) return;
-  const p = clamp(u / .9);
-  const kv = IMG.keyvisual; if (!kv) return;
-  // PixelTransition reveal of the key visual, then a slow push-in
-  const z = 1 + .05 * clamp(u / Math.max(1, D - tc));
-  X.save(); X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-W / 2, -H / 2);
-  if (p < 1) pixelIn(kv, 0, 0, W, H, eio(p) * 1.05, 48); else X.drawImage(kv, 0, 0, W, H);
-  X.restore();
-  line(tag, { x: W / 2, y: 170, size: 54, wt: 900, ls: -1, col: C2.navy, align: 'center', tin: tc + .9, stag: .012 });
+  line(tag, { x: W / 2, y: H / 2, size: 54, wt: 900, ls: -1, col: C2.navy, align: 'center', tin: tc + .9, stag: .012 });
 }
 SC2.T7 = (lt, D, L) => { brandClose(lt, 0, D, 'From the showroom floor to KAFD.'); };
 BG2.T7 = () => Object.assign({}, STUDIO, { wipe: [C2.blue, C2.navy, C2.white, C2.blue] });

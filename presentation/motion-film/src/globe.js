@@ -165,7 +165,7 @@ SC2.RGLOBE = (lt, D) => {
   X.save(); X.globalAlpha = ha * .8; X.strokeStyle = 'rgba(160,190,255,.5)'; X.lineWidth = 2; const m = 44, l = 46;
   [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, sx, sy]) => { X.beginPath(); X.moveTo(x + sx * l, y); X.lineTo(x, y); X.lineTo(x, y + sy * l); X.stroke(); }); X.restore();
   const span = W / (256 * Math.pow(2, z) / 360) * 111.32 * Math.cos(zc[0] * D2R);
-  mono('AUTOLINK · FIELD CENSUS', 76, 92, 16, C2.teal, ha * .9);
+  mono('FIELD CENSUS', 76, 92, 16, C2.teal, ha * .9);
   mono(`${zc[0].toFixed(4)}°N   ${zc[1].toFixed(4)}°E`, W - 76, 92, 16, C2.teal, ha * .9, 'right');
   mono(`FIELD OF VIEW  ${span >= 100 ? Math.round(span).toLocaleString('en-US') : span.toFixed(1)} KM`, 76, H - 70, 16, [170, 190, 235], ha * .9);
   mono('IMAGERY © ESRI, MAXAR, EARTHSTAR GEOGRAPHICS', W - 76, H - 70, 13, [150, 165, 200], ha * .7, 'right');

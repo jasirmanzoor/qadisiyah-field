@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>AutoLink Motion Film — look 2</title>
+<html><head><meta charset="utf-8"><title>Motion Film — look 2</title>
 <style>
 @font-face{font-family:ID;src:url(f/InterDisplay-Regular.otf);font-weight:400}
 @font-face{font-family:ID;src:url(f/InterDisplay-Medium.otf);font-weight:500}
@@ -36,8 +36,6 @@ window.ready = (async () => {
   FILM = await (await fetch(`timeline_${film}.json`)).json(); FILM.id = film;
   const names = ['q-street-fullspeed', 'n-rc-night', 'q-riyadhcars-night', 'n-redcarpet', 'q-luxhall', 's-hall', 'n-porsche-row', 'q-barimi-rolls', 'n-rc-hall', 's-sunset-row', 'n-gclass-front', 'q-safh-dark', 's-glass', 'q-porsche', 'n-hexhall', 's-jeeps'];
   await Promise.all(names.map(async n => { IMG[n] = await loadImg(`img/${n}.jpg`); }));
-  for (const n of ['loopmark', 'wordmark']) IMG[n] = await loadImg(`img/brand/${n}.png`);
-  IMG.keyvisual = await loadImg('img/brand/keyvisual.jpg');
   for (const k of ['aljazira', 'albilad','alinma','anb','alrajhi','snb','riyad','enbd','raya','nama','tarabut','aljabr','taajeer','nfh','tamam','tamweel','alj','yanal','alyusr']) IMG['p-' + k] = await loadImg(`img/partners/${k}.png`);
   for (const k of ['00','10','20','01','11','21','02','12','22']) IMG['sh-' + k] = await loadImg(`sat/shifa18-${k}.jpg`);
   if (film === 'R') { IMG.earth = await loadImg('img/zoom/earth.jpg'); ZSPEC = await (await fetch('img/zoom/spec.json')).json(); ZSPECTS = await (await fetch('img/zoom/specTS.json')).json(); for (const L of [12, 13, 14]) IMG['zoomT' + L] = await loadImg(`img/zoom/T${L}.jpg`); for (const L of [14, 15]) IMG['zoomS' + L] = await loadImg(`img/zoom/S${L}.jpg`); for (let L = 5; L <= 15; L++) IMG['zoom' + L] = await loadImg(`img/zoom/L${L}.jpg`); for (const k of ['q-riyadhcars-night', 'q-luxhall', 'q-safh-dark', 'n-porsche-row']) IMG['w-' + k] = await loadImg(`img/zoom/wide/${k}.jpg`);  for (const k of ['s-close', 's-open', 's-work']) IMG['site-' + k] = await loadImg(`img/site/${k}.jpg`); for (const k of ['en-01', 'en-02', 'en-03', 'en-06', 'en-09', 'en-10', 'arh-1', 'arh-2', 'arh-3']) IMG['sop-' + k] = await loadImg(`img/sop/${k}.jpg`); }

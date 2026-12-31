@@ -16,9 +16,9 @@ enc() {
   ffmpeg -v error -y -framerate 30 -i "out/$1/%04d.jpg" -i public/audio/ad.wav -vf scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p -af "$AF,aresample=48000" \
     -c:v libx264 -preset slow -profile:v high -crf 17 -maxrate 16M -bufsize 32M -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 256k -t 30 -movflags +faststart "out/ads/$2"
 }
-enc ad-169 autolink-ad-30s-16x9.mp4
-enc ad-45 autolink-ad-30s-4x5.mp4
-enc ad-916 autolink-ad-30s-9x16.mp4
-enc ad-169-msg autolink-msg-horizons-ad-30s-16x9.mp4
-enc ad-45-msg autolink-msg-horizons-ad-30s-4x5.mp4
-enc ad-916-msg autolink-msg-horizons-ad-30s-9x16.mp4
+enc ad-169 ad-30s-16x9.mp4
+enc ad-45 ad-30s-4x5.mp4
+enc ad-916 ad-30s-9x16.mp4
+enc ad-169-msg msg-horizons-ad-30s-16x9.mp4
+enc ad-45-msg msg-horizons-ad-30s-4x5.mp4
+enc ad-916-msg msg-horizons-ad-30s-9x16.mp4

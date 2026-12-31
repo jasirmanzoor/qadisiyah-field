@@ -644,9 +644,9 @@ function buildInsights(f: {
   const declinedRows = f.rows.filter((r) => r.d.flags.trainingStage === "declined");
   if (trainedRows.length || holdRows.length || scheduledRows.length) {
     add({
-      id: "autolink-trained",
+      id: "dealer-trained",
       category: "targeting",
-      title: tx(L, "AutoLink induction", "تدريب أوتو لينك"),
+      title: tx(L, "Dealer induction", "تدريب المعارض"),
       headline: tx(L, `${trainedRows.length} trained desks`, `${trainedRows.length} مكتب مُدرَّب`),
       body: tx(
         L,

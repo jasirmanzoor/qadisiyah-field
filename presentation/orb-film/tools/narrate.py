@@ -6,8 +6,10 @@ from kokoro_onnx import Kokoro
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M = sys.argv[1]
 SCRIPT = {s["id"]: s["lines"] for s in json.load(open(f"{HERE}/../motion-film/src/script.json"))["films"]["B"]}
 AT = {"B1": [1.0, 5.45], "B2a": [8.35], "B2b": [12.9], "B2c": [20.4], "B2d": [26.4, 31.7], "B2e": [36.6], "B3": [42.2, 47.7], "B4": [56.2, 59.0], "B5": [69.6, 71.8, 81.2],
-      "B6": [89.4], "B7": [96.4, 98.4, 107.6], "B7b": [112.9, 115.2], "B8": [121.8, 127.6]}
+      "B6": [89.4], "B7": [96.4, 98.4, 101.95, 107.6], "B7b": [112.9, 115.2], "B8": [121.8, 127.6]}
 STARTS = {"B1": 0, "B2a": 7.8, "B2b": 12.4, "B2c": 19.4, "B2d": 25.6, "B2e": 35.8, "B3": 41.6, "B4": 55.4, "B5": 68.8, "B6": 88.4, "B7": 95.6, "B7b": 112.0, "B8": 120.8}
+# One line is read as two takes, so "sixteen" and "sixty four" stay on their pictures.
+one, rest = SCRIPT["B7"][1].split(". ", 1); SCRIPT["B7"][1:2] = [one + ".", rest]
 TOTAL, SR = 136.0, 24000
 k = Kokoro(f"{M}/kokoro-v1.0.onnx", f"{M}/voices-v1.0.bin"); track = np.zeros(int(TOTAL * SR), np.float32); plan = []
 for sid, times in AT.items():

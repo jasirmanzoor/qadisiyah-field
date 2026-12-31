@@ -25,7 +25,7 @@ SC2.R0 = (lt, D) => {
     X.fillStyle = sg; X.fillRect(0, 0, W, H);
     warpStreaks(X, .55 + .45 * Math.exp(-u / .12), lt);
     mono(`0${i + 1} / 0${n}`, 100, 120, 18, C2.teal, .9);
-    mono('AUTOLINK · FIELD CENSUS', W - 100, 120, 18, C2.teal, .9, 'right');
+    mono('FIELD CENSUS', W - 100, 120, 18, C2.teal, .9, 'right');
     const sc = 1.14 - .14 * eo(clamp(u / .22)), al = Math.min(1, u / .06);
     font(150, 900); X.letterSpacing = '-4px'; X.textAlign = 'center'; X.textBaseline = 'middle';
     X.save(); X.translate(W / 2, H / 2); X.scale(sc, sc);
@@ -148,7 +148,7 @@ SC2.RCLOSE = (lt, D) => {
 };
 BG2.RCLOSE = () => NOIR;
 
-/* ---------- RNET: finance, facilitated: one AutoLink request reaching every lender ---------- */
+/* ---------- RNET: finance, facilitated: one request reaching every lender ---------- */
 const NET = ['albilad', 'aljazira', 'alinma', 'anb', 'alrajhi', 'snb', 'riyad', 'enbd', 'raya', 'nama', 'tarabut', 'aljabr', 'taajeer', 'nfh', 'tamam', 'tamweel', 'alj', 'yanal', 'alyusr'];
 function netTile(i) {   // 4 columns; banks in rows 1-2, finance companies in rows 3-5
   const tw = 236, th = 98, gx = 18, gy = 16, x0 = 820, row = Math.floor(i / 4), col = i % 4, n = row === 4 ? 3 : 4;
@@ -188,10 +188,9 @@ SC2.RNET = (lt, D) => {
   for (let r = 0; r < 3; r++) { const ph = (lt * .6 + r / 3) % 1; X.strokeStyle = `rgba(44,91,246,${.22 * (1 - ph)})`; X.lineWidth = 2; X.beginPath(); X.arc(hx, hy, hr * (1 + ph * .9), 0, 7); X.stroke(); }
   X.shadowColor = 'rgba(20,40,110,.2)'; X.shadowBlur = 60; X.shadowOffsetY = 24; X.fillStyle = '#fff'; X.beginPath(); X.arc(hx, hy, hr, 0, 7); X.fill(); X.shadowColor = 'transparent';
   const rg = X.createLinearGradient(hx - hr, hy - hr, hx + hr, hy + hr); rg.addColorStop(0, 'rgba(86,132,255,.9)'); rg.addColorStop(1, 'rgba(44,91,246,.25)'); X.strokeStyle = rg; X.lineWidth = 2.5; X.beginPath(); X.arc(hx, hy, hr, 0, 7); X.stroke();
-  if (IMG.loopmark) { const lh = hr * 1.25, lw = lh * IMG.loopmark.width / IMG.loopmark.height; X.drawImage(IMG.loopmark, hx - lw / 2, hy - lh / 2, lw, lh); }
   X.restore();
-  line('AutoLink', { x: hx, y: hy + hr + 62, size: 40, wt: 700, col: C2.navy, align: 'center', tin: .5, stag: .02 });
-  mono('THE DEALER PORTAL', hx, hy + hr + 96, 15, C2.grey, S(lt - .8, 200), 'center');
+  line('One request', { x: hx, y: hy + 14, size: 40, wt: 700, col: C2.navy, align: 'center', tin: .5, stag: .02 });
+  mono('THE DEALER PORTAL', hx, hy + hr + 62, 15, C2.grey, S(lt - .8, 200), 'center');
   mono('19 BANKS AND FINANCE COMPANIES · IN THE PIPELINE', 820 + 503, 1000, 16, C2.grey, S(lt - 1.6, 200), 'center');
 };
 BG2.RNET = () => STUDIO;

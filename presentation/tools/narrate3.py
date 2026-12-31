@@ -13,7 +13,7 @@ ACT1 = [(0.8, "Before launch, two people set out to learn Riyadh's independent c
         (36.8, "Every floor was different. Fleet trucks. Ambulances. Luxury flagships. Everyday sedans."),
         (46.6, "Prices on windscreens. A Rolls-Royce Spectre, at one point five five million riyals."),
         (53.4, "This is what they found.")]
-ACT3 = [(0.6, "Then the field knowledge became a system: AutoLink."),
+ACT3 = [(0.6, "Then the field knowledge became a system."),
         (5.1, "Meetings with dealer groups. Training for their sales teams."),
         (12.3, "Behind every figure were real people, who kept showing up."),
         (19.6, "The earliest contribution is not always the most visible. Sometimes, it is the one everything else stands on.")]

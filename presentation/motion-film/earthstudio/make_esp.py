@@ -1,4 +1,4 @@
-"""Writes AutoLink-Drone.esp: the reel's drone flight as a Google Earth Studio project, one keyframe per frame
+"""Writes Riyadh-Drone.esp: the reel's drone flight as a Google Earth Studio project, one keyframe per frame
 (camera position + pan/tilt), so Earth Studio renders exactly the path the reel's graphics are timed to.
 Altitudes are metres above sea level = ground height (SRTM terrain tiles) + the flight's height above ground."""
 import json, math, sys
@@ -28,7 +28,7 @@ def kf(fn, rng): return [{'time': i / (N - 1), 'value': rel(fn(fr), rng)} for i,
 attr = lambda typ, rng, fn: {'type': typ, 'value': {'maxValueRange': rng[1], 'minValueRange': rng[0], 'relative': kf(fn, rng)[0]['value']}, 'keyframes': kf(fn, rng), 'visible': True}
 esp = {
   'modelVersion': 16,
-  'settings': {'name': 'AutoLink Drone KAFD-Qadisiyah-Shifa', 'frameRate': FPS, 'dimensions': {'width': W, 'height': H}, 'duration': N - 1, 'timeFormat': 'timecode'},
+  'settings': {'name': 'Riyadh Drone KAFD-Qadisiyah-Shifa', 'frameRate': FPS, 'dimensions': {'width': W, 'height': H}, 'duration': N - 1, 'timeFormat': 'timecode'},
   'scenes': [{
     'animationModel': {'roving': False, 'logarithmic': False, 'groupedPosition': True},
     'duration': N - 1,
@@ -40,7 +40,7 @@ esp = {
   }],
   'playbackManager': {'range': {'start': 0, 'end': N - 1}},
 }
-json.dump(esp, open('AutoLink-Drone.esp', 'w'), separators=(',', ':'))
+json.dump(esp, open('Riyadh-Drone.esp', 'w'), separators=(',', ':'))
 json.dump(frames, open('drone_frames.json', 'w'))
 print(N, 'frames')
 for s in [0, 2.7, 5.4, 8, 11, 13, 15, 17, 20, 21.6, 23, 24.6, 26.2, 27.8, 29.6, 32, 33.4, 35]:

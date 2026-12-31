@@ -29,12 +29,12 @@ CUE = [("act1v8", 3.3, "Before launch, two people set out to learn Riyadh's inde
        ("b_seg_19", .5, "One more thing."),
        ("b_seg_19", 5.3, "One point four billion riyals a year of ready buyers walk out. Because the financing was not there."),
        ("b_seg_20", 1.97, "The buyer is standing on the floor. The lender is not."),
-       ("act3v6", .6, "Then the field knowledge became a system: AutoLink."),
+       ("act3v6", .6, "Then the field knowledge became a system."),
        ("act3v6", 5.1, "Meetings with dealer groups. Training for their sales teams."),
        ("act3v6", 12.3, "Behind every figure were real people, who kept showing up."),
        ("act3v6", 19.6, "The earliest contribution is not always the most visible. Sometimes, it is the one everything else stands on."),
        ("kafd7", .9, "From the showroom floor, to our headquarters in the King Abdullah Financial District."),
-       ("card_out2", .1, "AutoLink. The Riyadh Sub-Dealer Portfolio.")]
+       ("card_out2", .1, "The Riyadh Sub-Dealer Portfolio.")]
 LINES = sorted((B[c] + d, x) for c, d, x in CUE)
 VOICE = "af_heart"; OUT = os.path.join(V, "vo9_" + VOICE); os.makedirs(OUT, exist_ok=True)
 k = Kokoro(os.path.join(S, "tts", "kokoro-v1.0.onnx"), os.path.join(S, "tts", "voices-v1.0.bin")); SR = 24000

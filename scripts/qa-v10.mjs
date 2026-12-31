@@ -321,7 +321,7 @@ if (await dash.count()) {
   const dtext = await page.locator("body").innerText();
   console.log("DASH TEXT", dtext.slice(0, 900));
   console.log("HAS_TRAINED_STAT", /Trained|مُدرَّب/.test(dtext));
-  console.log("HAS_INDUCTION_INSIGHT", /AutoLink|أوتو لينك|trained desks|مكتب مُدرَّب/.test(dtext));
+  console.log("HAS_INDUCTION_INSIGHT", /Dealer induction|تدريب المعارض|trained desks|مكتب مُدرَّب/.test(dtext));
   await page.screenshot({ path: "/workspace/screenshots/dashboard.png" });
 }
 

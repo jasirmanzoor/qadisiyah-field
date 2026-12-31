@@ -224,7 +224,7 @@ lsar = [x for x in li if x.get("asp")]
 metric("int_lost_sar_Q", "Value of buyers lost a year at the owner's stated price (interviewed floors)", sum(x["lost"] * x["asp"] for x in lsar) * 12, "CALCULATED", "SAR / year", "Q", "Σ (buyers lost a month × owner's average selling price) × 12", "field app › owner sit-down", f"{len(lsar)} owners (self-reported)", len(lsar), "every lost buyer would have paid the floor's average price; a month is representative of the year")
 pl = C(x["pilot"] for x in interviews if x["pilot"])
 metric("pilot_Q", "Owners ready or open to a finance pilot", pl.get("yes", 0) + pl.get("maybe", 0), "OBSERVED", "owners", "Q", "answers yes or maybe", "field app › owner sit-down", f"{sum(pl.values())} answered: {dict(pl)}", sum(pl.values()))
-# Autolink scoring model scenario (company model, not observation)
+# Scoring model scenario (company model, not observation)
 inc = [x for x in sales if x["incr_gmv_yr"]]
 metric("scn_fpr65_Q", "Extra financed sales a year if interviewed floors reached a 65% finance share", sum(x["incr_gmv_yr"] for x in inc), "ESTIMATED", "SAR / year", "Q", "Σ Incr GMV/yr from the company scoring model", "workbook › ALL information › Incr GMV/yr", f"{len(inc)} scored floors", len(inc), "scenario: FPR raised to the 65% target; company scoring model")
 

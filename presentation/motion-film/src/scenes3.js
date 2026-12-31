@@ -20,7 +20,7 @@ BG2.B2c = () => Object.assign({}, NOIR, { cont: true });
 SC2.T2 = (lt, D, L) => { droneShot(4 + lt * 22 / D); flightText(lt, L, 'SO WE WALKED IT.', '520 SHOWROOMS. DOOR TO DOOR.'); };
 BG2.T2 = () => NOIR;
 
-/* ---------- partners: the banks and finance companies partnering with AutoLink ---------- */
+/* ---------- partners: the banks and finance companies partnering with us ---------- */
 const BANKS0 = ['albilad', 'alinma', 'anb', 'alrajhi', 'snb', 'riyad', 'enbd'], BANKS_R = ['albilad', 'aljazira', 'alinma', 'anb', 'alrajhi', 'snb', 'riyad', 'enbd'];
 const FINCOS = ['raya', 'nama', 'tarabut', 'aljabr', 'taajeer', 'nfh', 'tamam', 'tamweel', 'alj', 'yanal', 'alyusr'];
 function logoTile(k, x, y, w, h, p, spot) {
@@ -44,7 +44,7 @@ function logoTile(k, x, y, w, h, p, spot) {
 function partners(lt, D, L, head, sub) {
   studioFloor();
   const t0 = ln2(L, 0), tf = L.length > 1 ? ln2(L, 1) : t0 + ldur(L, 0) * .45;
-  mono('PARTNERING WITH AUTOLINK', MX + 4, 150, 22, C2.blue, S(lt - .1, 200));
+  mono('PARTNERING WITH US', MX + 4, 150, 22, C2.blue, S(lt - .1, 200));
   line(head, { x: MX, y: 240, size: 80, wt: 900, ls: -3, col: C2.navy, tin: t0, stag: .012 });
   if (sub) line(sub, { x: MX, y: 300, size: 30, wt: 500, col: C2.grey, tin: t0 + .4, stag: .005 });
   const BANKS = FILM.id === 'R' ? BANKS_R : BANKS0;   // the reel carries Bank Aljazira too: 19 lenders

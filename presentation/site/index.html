@@ -1473,10 +1473,8 @@ body { background: #000; }
 .sc--film { background: #070200; }
 .film__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #070200; }
 @media (max-aspect-ratio: 4/3) { .film__v { object-fit: contain; } }
-/* the official AutoLink lockup, as in the film */
-.kbar .brand svg, .kbar .brand span { display: none !important; }
-.kbar .brand { display: block; width: 150px; height: 28px; background: url(brand/autolink-lockup.png) left center / contain no-repeat; }
-@media (max-width: 760px) { .kbar .brand { width: 118px; height: 22px; } }
+/* the header carries the project's name in type, no mark */
+.kbar .brand svg { display: none; }
 .kn.is-film .kbar .brand { opacity: 0; pointer-events: none; }
 .kbar .brand { transition: opacity .5s; }
 /* hands-off show: no controls on screen */
@@ -1588,7 +1586,7 @@ body { background: #000; }
 .onb__grid i.a { border: 2px solid rgba(255, 210, 173, .7); }
 .onb__grid i.p { border: 1px solid rgba(255, 234, 219, .2); }
 .onb__leg { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(12px, 2vh, 20px); }
-.onb__leg li { display: grid; grid-template-columns: 4.2ch 1fr; align-items: baseline; gap: 14px; padding-bottom: clamp(10px, 1.6vh, 16px); border-bottom: 1px solid var(--hair-soft); }
+.onb__leg li { display: grid; grid-template-columns: max(4.2ch, 4.2rem) 1fr; align-items: baseline; gap: 14px; padding-bottom: clamp(10px, 1.6vh, 16px); border-bottom: 1px solid var(--hair-soft); }
 .onb__leg b { font: 600 clamp(1.9rem, 3.4vw, 3.2rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .onb__leg .is-s b { color: var(--flame-lit); } .onb__leg .is-p b { color: var(--ink-soft); }
 .onb__leg span { font-size: clamp(14px, 1.2vw, 16px); line-height: 1.45; color: var(--ink-soft); }
@@ -1774,7 +1772,7 @@ body { background: #000; }
       <div class="vis__stack">
       <div data-only="0"><h2 class="say say--md">Build what the market <em>runs on</em>.</h2>
       <p class="sc__sub">Our founder and CEO set a bigger goal than a map: the network that connects Riyadh's dealers, buyers and lenders.</p></div>
-      <blockquote class="vis__q" data-only="1"><p>“We are not here to map a market. <em>We are here to move it</em>, for every dealer, every buyer, every lender.”</p><footer><i></i>Founder &amp; CEO, AutoLink</footer></blockquote>
+      <blockquote class="vis__q" data-only="1"><p>“We are not here to map a market. <em>We are here to move it</em>, for every dealer, every buyer, every lender.”</p><footer><i></i>Founder &amp; CEO</footer></blockquote>
       </div>
     </div>
   </section>
@@ -1865,7 +1863,7 @@ body { background: #000; }
         <h3 class="adv__h">A map <em>no one else has</em>.</h3>
         <ol class="adv__list">
           <li><b>One uniform standard</b> across 520+ showrooms: the largest sub-dealer mapping of its kind.</li>
-          <li><b>Data only AutoLink holds</b>, ahead of every established player.</li>
+          <li><b>Data no one else holds</b>, ahead of every established player.</li>
           <li><b>Next:</b> the deep dive into showroom sales figures.</li>
           <li>The ground <b>next year's strategy</b> will be written on.</li>
         </ol>
@@ -2024,11 +2022,11 @@ body { background: #000; }
   </section>
 
   <!-- 12c from field to system -->
-  <section class="sc sc--sys" id="s-sys" data-fx="fibers" data-title="From field to system" data-dur="5600,7400" aria-label="From field knowledge to the AutoLink system">
+  <section class="sc sc--sys" id="s-sys" data-fx="fibers" data-title="From field to system" data-dur="5600,7400" aria-label="From field knowledge to a system">
     <div class="sys">
       <div class="sys__head">
         <p class="kick">Then the field knowledge became a system</p>
-        <h2 class="say say--md">From a clipboard to <em>AutoLink</em>.</h2>
+        <h2 class="say say--md">From a clipboard to <em>a system</em>.</h2>
       </div>
       <ol class="sys__steps" data-b="1">
         <li><figure><img src="photos/q-safh-hall.jpg" alt="" loading="lazy" style="object-position:50% 50%"></figure><b>01 · Walk</b><span>520 floors visited, door to door, by day and after dark.</span></li>
@@ -2049,7 +2047,7 @@ body { background: #000; }
       <div class="onb__body">
         <div class="onb__grid" aria-hidden="true"><i class="s" style="--k:0"></i><i class="s" style="--k:1"></i><i class="s" style="--k:2"></i><i class="s" style="--k:3"></i><i class="s" style="--k:4"></i><i class="s" style="--k:5"></i><i class="s" style="--k:6"></i><i class="s" style="--k:7"></i><i class="s" style="--k:8"></i><i class="s" style="--k:9"></i><i class="s" style="--k:10"></i><i class="s" style="--k:11"></i><i class="s" style="--k:12"></i><i class="s" style="--k:13"></i><i class="s" style="--k:14"></i><i class="s" style="--k:15"></i><i class="s" style="--k:16"></i><i class="s" style="--k:17"></i><i class="s" style="--k:18"></i><i class="s" style="--k:19"></i><i class="a" style="--k:20"></i><i class="a" style="--k:21"></i><i class="a" style="--k:22"></i><i class="a" style="--k:23"></i><i class="a" style="--k:24"></i><i class="a" style="--k:25"></i><i class="a" style="--k:26"></i><i class="a" style="--k:27"></i><i class="a" style="--k:28"></i><i class="a" style="--k:29"></i><i class="a" style="--k:30"></i><i class="a" style="--k:31"></i><i class="a" style="--k:32"></i><i class="a" style="--k:33"></i><i class="a" style="--k:34"></i><i class="a" style="--k:35"></i><i class="p" style="--k:36"></i><i class="p" style="--k:37"></i><i class="p" style="--k:38"></i><i class="p" style="--k:39"></i><i class="p" style="--k:40"></i><i class="p" style="--k:41"></i><i class="p" style="--k:42"></i><i class="p" style="--k:43"></i><i class="p" style="--k:44"></i><i class="p" style="--k:45"></i><i class="p" style="--k:46"></i><i class="p" style="--k:47"></i><i class="p" style="--k:48"></i><i class="p" style="--k:49"></i><i class="p" style="--k:50"></i><i class="p" style="--k:51"></i><i class="p" style="--k:52"></i><i class="p" style="--k:53"></i><i class="p" style="--k:54"></i><i class="p" style="--k:55"></i><i class="p" style="--k:56"></i><i class="p" style="--k:57"></i><i class="p" style="--k:58"></i><i class="p" style="--k:59"></i><i class="p" style="--k:60"></i><i class="p" style="--k:61"></i><i class="p" style="--k:62"></i><i class="p" style="--k:63"></i></div>
         <ul class="onb__leg">
-          <li class="is-s"><b class="num" data-count>20</b><span>signed with AutoLink, NDA or MOU</span></li>
+          <li class="is-s"><b class="num" data-count>20</b><span>signed, NDA or MOU</span></li>
           <li class="is-a"><b class="num" data-count>16</b><span>agreements sent, awaiting signature</span></li>
           <li class="is-p"><b class="num" data-count>64</b><span>dealers in the onboarding pipeline</span></li>
         </ul>

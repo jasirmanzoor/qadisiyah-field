@@ -3,7 +3,7 @@
 **Version 2.** The first file gave KAFD only 8 seconds and kept it at a distance. This one gives KAFD 10 seconds of orbit
 around the tallest tower (the 385 m KAFD tower), with the tower kept in the centre of the frame the whole time.
 
-`AutoLink-Drone.esp` is the full drone flight, keyed frame by frame (42 s, 1,261 frames):
+`Riyadh-Drone.esp` is the full drone flight, keyed frame by frame (42 s, 1,261 frames):
 
 | Time | Shot |
 |---|---|
@@ -23,7 +23,7 @@ Altitudes are already corrected for Riyadh's real ground height (580–650 m abo
 ## Steps (Chrome on a Mac or Windows laptop)
 
 1. Open **https://earth.google.com/studio** in Chrome and sign in with your Google account.
-2. On the start page choose **Blank Project**, then use **File → Import** (or drag `AutoLink-Drone.esp` onto the page).
+2. On the start page choose **Blank Project**, then use **File → Import** (or drag `Riyadh-Drone.esp` onto the page).
 3. **Set the field of view.** Click **Add Attributes** and enable **Field of View**. Type **50** into its value at frame 0, and press the keyframe button next to it. One keyframe is enough: it stays at 50 for the whole project. This matches the reel's own camera lens and makes sure the whole tower fits in the frame.
 4. **Quick check before you render (30 seconds).** Drag the playhead to **0:03**, **0:06** and **0:09**. You should see the tall KAFD tower in the middle of the frame each time, with the other towers around it.
    - If you see it, go to step 5.

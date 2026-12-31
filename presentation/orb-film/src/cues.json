@@ -251,20 +251,24 @@
  {
   "id": "B7",
   "t": 98.4,
-  "dur": 8.09,
-  "text": "In one month, twenty sub-dealers signed with AutoLink. Sixteen more agreements are out for signature, and sixty four are in the pipeline.",
+  "dur": 2.06,
+  "text": "In one month, twenty sub-dealers signed.",
   "pauses": [
    [
-    98.95,
-    99.19
-   ],
+    98.9,
+    99.11
+   ]
+  ]
+ },
+ {
+  "id": "B7",
+  "t": 101.95,
+  "dur": 4.55,
+  "text": "Sixteen more agreements are out for signature, and sixty four are in the pipeline.",
+  "pauses": [
    [
-    101.39,
-    101.99
-   ],
-   [
-    104.28,
-    104.61
+    104.29,
+    104.68
    ]
   ]
  },
@@ -290,16 +294,12 @@
  {
   "id": "B7b",
   "t": 115.2,
-  "dur": 4.42,
-  "text": "Saudi Arabia's leading banks and finance companies, partnering with AutoLink.",
+  "dur": 4.08,
+  "text": "Saudi Arabia's leading banks and finance companies, partnering with us.",
   "pauses": [
    [
-    117.97,
-    118.31
-   ],
-   [
-    119.42,
-    119.52
+    118.01,
+    118.35
    ]
   ]
  },
@@ -318,13 +318,8 @@
  {
   "id": "B8",
   "t": 127.6,
-  "dur": 2.48,
-  "text": "AutoLink. From the showroom floor, to KAFD.",
-  "pauses": [
-   [
-    128.19,
-    128.49
-   ]
-  ]
+  "dur": 1.76,
+  "text": "From the showroom floor, to KAFD.",
+  "pauses": []
  }
 ]

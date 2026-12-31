@@ -8,7 +8,7 @@ run = lambda *a: subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr
 
 # v2: the field story wraps the data. Act I and Act III are rendered scenes; data excerpts are reused as recorded.
 # v4: the globe and city excerpts give way to one calibrated globe-to-block zoom; the market-size excerpt holds on its
-# derivation long enough to read; the KAFD headquarters close returns before the AutoLink end card.
+# derivation long enough to read; the KAFD headquarters close returns before the end card.
 clips = [("act1v5", "act"), ("seg_02", "02"), ("zoom1", "zoom")] + [("seg_" + k, k) for k in ("05", "06", "07", "08")] + [("seg_09h2", "09")] \
     + [("seg_" + k, k) for k in ("10", "11", "13", "14", "15", "19", "20")] + [("act3v3", "act"), ("kafd2", "kafd"), ("card_out2", None)]
 FLY = {"06", "07", "08", "zoom"}              # the camera already moves: no push-in

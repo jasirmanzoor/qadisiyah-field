@@ -29,7 +29,7 @@
      "lead": 0.9,
      "tail": 1.2,
      "lines": [
-      "AutoLink was built to close that gap."
+      "We were built to close that gap."
      ],
      "pad": 1
     },
@@ -37,8 +37,8 @@
      "id": "A4",
      "lead": 0.6,
      "lines": [
-      "With AutoLink, financing comes to your floor.",
-      "Your team submits the buyer's request through the AutoLink dealer portal, then follows it, step by step.",
+      "Financing comes to your floor.",
+      "Your team submits the buyer's request through the dealer portal, then follows it, step by step.",
       "Your buyer does not have to leave to find a loan."
      ],
      "pad": 4
@@ -75,8 +75,8 @@
      "lead": 0.6,
      "tail": 4.2,
      "lines": [
-      "Twenty showrooms have already signed with AutoLink. Yours could be next.",
-      "AutoLink. Every buyer on your floor, a buyer you can finance."
+      "Twenty showrooms have already signed. Yours could be next.",
+      "Every buyer on your floor, a buyer you can finance."
      ],
      "pad": 2.5
     }
@@ -145,7 +145,7 @@
      "lead": 0.7,
      "lines": [
       "And it is already moving. We built a dealer portal for financing requests, trained the sales teams to use it, and earned the owners' trust, over coffee and dates.",
-      "In one month, twenty sub-dealers signed with AutoLink, and sixteen more have agreements in hand. Sixty four in the pipeline.",
+      "In one month, twenty sub-dealers signed, and sixteen more have agreements in hand. Sixty four in the pipeline.",
       "And we are already at the table with nine banks and finance companies."
      ],
      "pad": 3.5
@@ -164,7 +164,7 @@
      "lead": 0.6,
      "tail": 4.8,
      "lines": [
-      "AutoLink. From the showroom floor, to KAFD."
+      "From the showroom floor, to KAFD."
      ],
      "pad": 2
     }

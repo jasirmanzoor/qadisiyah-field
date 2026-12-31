@@ -8,7 +8,7 @@
   --d: "Inter Tight", Inter, sans-serif; --s: "Instrument Serif", serif; --m: "IBM Plex Mono", monospace; --b: Inter, sans-serif; }
 html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #070200; color: var(--ink); font-family: var(--b); }
 .abs { position: absolute; }
-.brand { position: absolute; z-index: 60; left: 64px; top: 52px; } .brand img { height: 30px; display: block; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
+.brand { position: absolute; z-index: 60; left: 64px; top: 52px; } .brand { font: 600 24px/1 "Inter Tight", sans-serif; letter-spacing: -.02em; color: #fff; }
 .kick { margin: 0; font: 500 18px/1 var(--m); letter-spacing: .3em; text-transform: uppercase; color: var(--flame-lit); display: flex; align-items: center; gap: 16px; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
 .kick::before { content: ""; width: 44px; height: 2px; background: var(--flame); }
 /* Slide Image */
@@ -110,7 +110,7 @@ function springPos(targets, t) {         /* targets: [[time, value], ...] sorted
   while (tt < t) { while (i + 1 < targets.length && targets[i + 1][0] <= tt) i++; const a = (-k * (x - targets[i][1]) - c * v) / m; v += a * dt; x += v * dt; tt += dt; }
   return x;
 }
-el(`<div class="brand"><img src="brand/autolink-lockup.png" alt="AutoLink"></div>`);
+el(`<div class="brand">Riyadh Sub-Dealer Portfolio</div>`);
 let render = () => {}, DUR = 10, boot = async () => {};
 
 /* ---------- Fluid Glass Button shader (the tab pill) ---------- */
@@ -168,7 +168,7 @@ if (S === "survey") {
   const IT = [["o01", "Built on the ground."], ["o03", "Day and night."], ["o04", "Door to door."], ["o05", "Every floor."], ["o06", "Every sign."], ["o07", "Every row."],
     ["o08", "Every street."], ["o09", "Every showroom."], ["o10", "Every count."], ["o11", "Walked, not estimated."], ["o12", "Al Qadisiyah & Al Shifa."]];
   const go = slider(IT.map(([n, title]) => ({ src: `slides/${n}.jpg`, title })), { t0: .95, step: .95, pillW: 640,
-    head: `<p class="kick">AutoLink · Pre-launch field research</p>` });
+    head: `<p class="kick">Pre-launch field research</p>` });
   const veil = el(`<div class="abs" style="inset:0;background:#070200;z-index:50"></div>`);
   render = (t) => { go(t); veil.style.opacity = (1 - ss(t, .05, .7)).toFixed(3); };
 }
@@ -398,7 +398,7 @@ if (S === "moat") {
   const odo = odometer(row, "520"); odo.box.style.fontSize = "150px"; el(`<small style="font:700 56px/1 var(--d);letter-spacing:-.03em;margin:0 0 18px 6px;background:linear-gradient(180deg,#fff 30%,#ffb27a);-webkit-background-clip:text;background-clip:text;color:transparent">+ showrooms</small>`, row);
   const ul = el(`<ul class="moat-list">
     <li><i>01</i><span>Mapped to <b>one uniform standard</b>: the largest sub-dealer mapping of its kind, never attempted before.</span></li>
-    <li><i>02</i><span>Data <b>only AutoLink holds</b>, ahead of every established player.</span></li>
+    <li><i>02</i><span>Data <b>no one else holds</b>, ahead of every established player.</span></li>
     <li><i>03</i><span>Next: the deep dive into <b>showroom sales figures</b>.</span></li>
     <li><i>04</i><span>The ground <b>next year's strategy</b> will be written on.</span></li></ul>`, box);
   boot = async () => {
@@ -434,11 +434,11 @@ if (S === "card3d") {
     it(`<p class="kick" style="margin:0">The founder's vision</p>`, "", 40),
     it(`“There was no map. <em>So we built one</em> — one showroom at a time.”`, "c3-title", 50),
     it(`Our founder and CEO, Leon, set the task: understand Riyadh's sub-dealer market, showroom by showroom.`, "c3-sub", 60),
-    it(`<div class="ph"><img src="bp3/leon.png" alt="Leon, Founder and CEO of AutoLink"></div>`, "c3-img", 100, { rx: 20, rz: -10 }),
+    it(`<div class="ph"><img src="bp3/leon.png" alt="Leon, Founder and CEO"></div>`, "c3-img", 100, { rx: 20, rz: -10 }),
   ];
   const row = el(`<div class="c3-row"></div>`, body);
   const b1 = el(`<div class="c3-it c3-btn a">Leon · Founder &amp; CEO</div>`, row); b1._z = { tx: -40, ty: 0, tz: 20, rx: 0, ry: 0, rz: 0 };
-  const b2 = el(`<div class="c3-it c3-btn b">AutoLink</div>`, row); b2._z = { tx: 40, ty: 0, tz: 20, rx: 0, ry: 0, rz: 0 };
+  const b2 = el(`<div class="c3-it c3-btn b">Riyadh Sub-Dealer Portfolio</div>`, row); b2._z = { tx: 40, ty: 0, tz: 20, rx: 0, ry: 0, rz: 0 };
   items.push(b1, b2);
   render = (t) => {
     const enter = eo((t - .9) / .9);                     /* the card is "hovered" from 0.9 s on */

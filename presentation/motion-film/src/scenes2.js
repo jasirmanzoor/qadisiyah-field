@@ -20,20 +20,12 @@ const WIPE_A = [C2.teal, C2.flame, C2.ink, C2.sand], WIPE_B = [C2.ink, C2.teal, 
 
 /* ---------------- shared pieces ---------------- */
 const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tx = tmp.getContext('2d');
-// vector AutoLink wordmark (so it can sit on white or black)
 const tintCache = {};
 function tinted(img, col) { const k = col.join(','); if (tintCache[k]) return tintCache[k]; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rgba(col); x.fillRect(0, 0, c.width, c.height); return (tintCache[k] = c); }
-// the AutoLink logo: glass loop + wordmark (navy on light, white on dark); s = scale of a 300 px-tall lockup
+// the project's name in type; s = scale of a 300 px-tall lockup
 function mark(x, y, s, col, a = 1, tin = -9) {
-  const p = S(lt - tin, 140); if (p < .004 || !IMG.loopmark || !IMG.wordmark) return;
-  const lh = 300 * s, lw = lh * IMG.loopmark.width / IMG.loopmark.height, wh = lh * .62, ww = wh * IMG.wordmark.width / IMG.wordmark.height, gap = lh * .06;
-  const tot = lw + gap + ww, x0 = x - tot / 2;
-  X.save(); X.globalAlpha = a * p; X.translate(0, (1 - p) * 24);
-  // the loop turns in, the wordmark rises behind it
-  X.save(); X.translate(x0 + lw / 2, y); X.rotate((1 - p) * -.5); X.scale(.85 + .15 * p, .85 + .15 * p); X.drawImage(IMG.loopmark, -lw / 2, -lh / 2, lw, lh); X.restore();
-  const q = S(lt - tin - .15, 140); X.globalAlpha = a * q;
-  X.drawImage(tinted(IMG.wordmark, col), x0 + lw + gap + (1 - q) * 30, y - wh / 2 + lh * .04, ww, wh);
-  X.restore();
+  const p = S(lt - tin, 140); if (p < .004) return;
+  X.save(); X.globalAlpha = a * p; X.translate(0, (1 - p) * 24); X.font = `700 ${Math.round(110 * s)}px ${FAM.s}`; X.textAlign = 'center'; X.fillStyle = rgba(col); X.fillText('Riyadh Sub-Dealer Portfolio', x, y + 36 * s); X.restore();
 }
 // DecryptedText: characters resolve left to right out of code glyphs
 const GLY = '0123456789#%$&*+=<>/\\|▓▒░█';
@@ -234,7 +226,7 @@ BG2.T5 = () => Object.assign({}, STUDIO, { wipe: WIPE_B });
 function portalUI(w, h, lt) {
   X.fillStyle = rgba(C2.white); X.fillRect(0, 0, w, h);
   X.fillStyle = rgba(C2.ink, .04); X.fillRect(0, 0, 220, h);
-  X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('AutoLink', 28, 56);
+  X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('Dealer portal', 28, 56);
   ['Requests', 'Reports', 'Account'].forEach((s, i) => { if (!i) { X.fillStyle = rgba(C2.teal, .18); rr(16, 96, 188, 50, 12); X.fill(); } X.font = `500 24px ${FAM.s}`; X.fillStyle = rgba(C2.ink, i ? .5 : 1); X.fillText(s, 36, 130 + i * 62); });
   X.font = `700 34px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('Financing requests', 256, 62);
   for (let r = 0; r < 6; r++) {
@@ -309,7 +301,7 @@ SC2.T5 = (lt, D, L) => {
 function portalUI2(w, h, lt, D) {
   X.fillStyle = rgba(C2.white); X.fillRect(0, 0, w, h);
   X.fillStyle = rgba(C2.ink, .04); X.fillRect(0, 0, 220, h);
-  X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('AutoLink', 28, 56);
+  X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('Dealer portal', 28, 56);
   ['Requests', 'Reports', 'Account'].forEach((s, i) => { if (!i) { X.fillStyle = rgba(C2.teal, .18); rr(16, 96, 188, 50, 12); X.fill(); } X.font = `500 24px ${FAM.s}`; X.fillStyle = rgba(C2.ink, i ? .5 : 1); X.fillText(s, 36, 130 + i * 62); });
   X.font = `700 30px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('Financing requests', 256, 66);
   // the Submit button the cursor clicks
@@ -518,7 +510,7 @@ SC2.A4 = (lt, D, L) => {
   const p = S(lt + .1, 120);
   glass(1260, 600, 1040, 620, { ry: lerp(.4, .08, p), a: p, lift: p }, (w, h) => {
     X.fillStyle = rgba(C2.white); X.fillRect(0, 0, w, h); X.fillStyle = rgba(C2.ink, .04); X.fillRect(0, 0, 240, h);
-    X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('AutoLink', 30, 56);
+    X.font = `700 26px ${FAM.s}`; X.fillStyle = rgba(C2.ink); X.fillText('Dealer portal', 30, 56);
     ['Requests', 'Reports', 'Account'].forEach((s, i) => { const on = i === act && lt >= t0; if (on) { X.fillStyle = rgba(C2.teal, .2); rr(16, 96 + i * 64, 208, 52, 12); X.fill(); } X.font = `${on ? 700 : 500} 24px ${FAM.s}`; X.fillStyle = rgba(C2.ink, on ? 1 : .45); X.fillText(s, 38, 130 + i * 64); });
     const mx = 280;
     if (act === 0) for (let r = 0; r < 6; r++) { X.globalAlpha = S(lt - (t0 + r * .06), 300); X.fillStyle = rgba(C2.ink, .035); rr(mx, 100 + r * 84, w - 320, 70, 14); X.fill(); X.fillStyle = rgba(C2.ink, .22); rr(mx + 24, 124 + r * 84, 180 + rnd(r) * 140, 14, 7); X.fill(); const cs = [C2.tealD, C2.flame, C2.grey][r % 3]; X.fillStyle = rgba(cs, .15); rr(w - 230, 118 + r * 84, 170, 34, 17); X.fill(); X.globalAlpha = 1; }
