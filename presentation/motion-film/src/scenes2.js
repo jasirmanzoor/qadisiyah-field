@@ -20,10 +20,10 @@ const WIPE_A = [C2.teal, C2.flame, C2.ink, C2.sand], WIPE_B = [C2.ink, C2.teal, 
 
 /* ---------------- shared pieces ---------------- */
 const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tx = tmp.getContext('2d');
-// vector AutoLink lockup (so it can sit on white or black): AUTOLINK, teal rule, AI TECH
+// vector AutoLink wordmark (so it can sit on white or black)
 const tintCache = {};
 function tinted(img, col) { const k = col.join(','); if (tintCache[k]) return tintCache[k]; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rgba(col); x.fillRect(0, 0, c.width, c.height); return (tintCache[k] = c); }
-// the AutoLink AI tech logo: glass loop + wordmark (navy on light, white on dark); s = scale of a 300 px-tall lockup
+// the AutoLink logo: glass loop + wordmark (navy on light, white on dark); s = scale of a 300 px-tall lockup
 function mark(x, y, s, col, a = 1, tin = -9) {
   const p = S(lt - tin, 140); if (p < .004 || !IMG.loopmark || !IMG.wordmark) return;
   const lh = 300 * s, lw = lh * IMG.loopmark.width / IMG.loopmark.height, wh = lh * .62, ww = wh * IMG.wordmark.width / IMG.wordmark.height, gap = lh * .06;

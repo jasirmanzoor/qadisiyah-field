@@ -190,7 +190,7 @@ SC2.RNET = (lt, D) => {
   const rg = X.createLinearGradient(hx - hr, hy - hr, hx + hr, hy + hr); rg.addColorStop(0, 'rgba(86,132,255,.9)'); rg.addColorStop(1, 'rgba(44,91,246,.25)'); X.strokeStyle = rg; X.lineWidth = 2.5; X.beginPath(); X.arc(hx, hy, hr, 0, 7); X.stroke();
   if (IMG.loopmark) { const lh = hr * 1.25, lw = lh * IMG.loopmark.width / IMG.loopmark.height; X.drawImage(IMG.loopmark, hx - lw / 2, hy - lh / 2, lw, lh); }
   X.restore();
-  line('AutoLink AI', { x: hx, y: hy + hr + 62, size: 40, wt: 700, col: C2.navy, align: 'center', tin: .5, stag: .02 });
+  line('AutoLink', { x: hx, y: hy + hr + 62, size: 40, wt: 700, col: C2.navy, align: 'center', tin: .5, stag: .02 });
   mono('THE DEALER PORTAL', hx, hy + hr + 96, 15, C2.grey, S(lt - .8, 200), 'center');
   mono('19 BANKS AND FINANCE COMPANIES · IN THE PIPELINE', 820 + 503, 1000, 16, C2.grey, S(lt - 1.6, 200), 'center');
 };

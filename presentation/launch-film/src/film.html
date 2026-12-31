@@ -473,7 +473,7 @@ window.seek = function (t) {
   // ---- through-line object ----
   let o = ob;
   const split = t < 34.0 ? 0 : spr(t - 34.0, 1.3, .86);
-  const LB = { x: 523 + 2 * .9, w: (240 - 2) * .9 }, RB = { x: 523 + 747 * .9, w: (967 - 747) * .9 };
+  const LB = { x: 523 + 2 * .9, w: 965 * .45 + 16 }, RB = { x: 523 + 2 * .9 + 965 * .45, w: 965 * .45 };
   const by = A.ait.y + (209 - 184) * .9 - 1;
   const drawObj = (id, oo) => {
     const el = $(id);

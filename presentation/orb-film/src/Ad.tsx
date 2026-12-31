@@ -60,15 +60,15 @@ export const Ad: React.FC<{ shutter: boolean; partner: boolean }> = ({ shutter, 
       <Spoken size={l.say} out={[25.2, 25.7]} style={{ left: l.x, ...(narrow ? { top: l.top } : { bottom: 112 }) }} breaks={[["We are here", 22.9, 23.35], ["to move it.", 23.35, 23.9]]} />
       <div style={{ ...fine, bottom: undefined, top: narrow ? l.top + l.big + 100 : l.top - 50, opacity: span(t, 12.0, 12.4) * (1 - span(t, 20.35, 20.62)) }}>AutoLink field census of Al Qadisiyah and Al Shifa, Riyadh</div>
       <div style={{ ...fine, textAlign: narrow ? "left" : "right", fontSize: l.fine - 4, opacity: 0.85 * (span(t, 5.5, 6.1) * (1 - span(t, 7.0, 7.3)) + span(t, AD_CUTS[1], 21.0) * (1 - span(t, 23.2, 23.8))) }}><span style={{ background: "rgba(0,0,0,.72)", padding: "4px 10px", borderRadius: 6, color: PALE }}>Map data © OpenStreetMap contributors</span></div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: l.logoTop, textAlign: "center", color: PALE }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: l.logoTop + (partner ? 10 : 34), textAlign: "center", color: PALE }}>
         <Img src={staticFile("autolink-lockup.png")} style={{ width: l.logo, opacity: span(t, 26.15, 26.6), transform: `translateY(${(1 - span(t, 26.15, 26.7)) * 20}px)` }} />
         {partner ? (
-          <div style={{ marginTop: 52, opacity: span(t, 26.6, 27.1), transform: `translateY(${(1 - span(t, 26.6, 27.2)) * 16}px)` }}>
+          <div style={{ marginTop: 48, opacity: span(t, 26.6, 27.1), transform: `translateY(${(1 - span(t, 26.6, 27.2)) * 16}px)` }}>
             <div style={{ fontSize: l.sub * 0.62, fontWeight: 500, color: DIM, letterSpacing: "-0.01em" }}>in association with</div>
             <div style={{ fontSize: l.sub * 1.3, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.2 }}>MSG Horizons</div>
           </div>
         ) : null}
-        <div style={{ position: "relative", height: l.sub * 2.4, marginTop: partner ? 40 : 34 }}>
+        <div style={{ position: "relative", height: l.sub * 2.4, marginTop: partner ? 44 : 52 }}>
           <Spoken size={partner ? l.sub * 0.8 : l.sub} out={ends} style={{ left: 0, right: 0, top: 0, textAlign: "center" }} breaks={narrow && !partner ? [["From the showroom floor,", 27.35, 28.05], ["to KAFD.", 28.25, 28.75]] : [["From the showroom floor, to KAFD.", 27.35, 28.75]]} />
         </div>
       </div>

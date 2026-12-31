@@ -94,7 +94,7 @@ void main() {
 /** Beads as true spheres in depth. As flat discs, their overlap order flips along a line across the orb and reads as a seam. */
 const round = (glsl: string, stage: "vert" | "frag") => stage === "vert"
   ? glsl.replace("void main() {", "varying vec4 vBall;\nvoid main() {").replace(/}$/, "  vBall = vec4(mv.z, gl_PointSize * -mv.z / (2. * uPx), projectionMatrix[2][2], projectionMatrix[3][2]);\n}")
-  : glsl.replace("void main() {", "varying vec4 vBall;\nvoid main() {").replace(/}$/, "  float z = vBall.x + n.z * vBall.y;\n  gl_FragDepth = .5 - .5 * (vBall.z * z + vBall.w) / z;\n}");
+  : glsl.replace("void main() {", "uniform float uBall; varying vec4 vBall;\nvoid main() {").replace(/}$/, "  float z = vBall.x + n.z * vBall.y * uBall;\n  gl_FragDepth = .5 - .5 * (vBall.z * z + vBall.w) / z;\n}");
 
 const DISTRICT = /* glsl */ `
 uniform float uShow, uPx, uNear; uniform vec2 uQ; attribute vec2 aAt; attribute float aSeed; varying float vTone, vShade, vA;
@@ -191,11 +191,11 @@ export async function createWorld(canvas: HTMLCanvasElement, url: (p: string) =>
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     for (const [k, [a, s]] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(a, s));
-    const m = new THREE.ShaderMaterial({ vertexShader: ad && vs === FIELD ? round(vs, "vert") : vs, fragmentShader: ad && vs === FIELD ? round(BEAD, "frag") : BEAD, uniforms: { uKey: { value: key }, uPx: { value: 1 }, ...uniforms } });
+    const m = new THREE.ShaderMaterial({ vertexShader: vs === FIELD ? round(vs, "vert") : vs, fragmentShader: vs === FIELD ? round(BEAD, "frag") : BEAD, uniforms: { uKey: { value: key }, uPx: { value: 1 }, ...uniforms } });
     add(new THREE.Points(g, m));
     return m.uniforms;
   };
-  const field = pts(N, { aOrb: [orb, 4], aDust: [dust, 3], aCity: [city, 2], aSeed: [seed, 1] }, FIELD, {
+  const field = pts(N, { aOrb: [orb, 4], aDust: [dust, 3], aCity: [city, 2], aSeed: [seed, 1] }, FIELD, { uBall: { value: 1 },
     uT: { value: 0 }, uWake: { value: 0 }, uOpen: { value: 0 }, uNearQ: { value: 0 }, uLit: { value: 0 }, uQ: { value: new THREE.Vector2(Q.x, Q.z) }, uNearS: { value: 0 }, uRelief: { value: 1 }, uS: { value: new THREE.Vector2(S.x, S.z) },
   });
   const fieldPoints = scene.children[scene.children.length - 1]!;
@@ -369,6 +369,7 @@ void main(){ vec3 c = texture2D(uMap, vUv).rgb; vec2 q = vUv-.5; c *= 1. - dot(q
     const onMap = 1 - span(t, ...CUE.stage) + span(t, ...CUE.back);
     const world = onMap > 0.001;
     const inDistrict = lin(t, ...CUE.district) * 1;
+    field.uBall.value = ad || t > 60 ? 1 : 0;
     field.uT.value = t; field.uRelief.value = t < 60 ? 1 : 0.5; field.uWake.value = wake; field.uOpen.value = open; field.uPx.value = px;
     const dist = E.distanceTo(Q);
     const near = 1 - span(dist, 13, 23);

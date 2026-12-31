@@ -110,7 +110,7 @@ function springPos(targets, t) {         /* targets: [[time, value], ...] sorted
   while (tt < t) { while (i + 1 < targets.length && targets[i + 1][0] <= tt) i++; const a = (-k * (x - targets[i][1]) - c * v) / m; v += a * dt; x += v * dt; tt += dt; }
   return x;
 }
-el(`<div class="brand"><img src="brand/autolink-lockup.png" alt="AutoLink AI Tech"></div>`);
+el(`<div class="brand"><img src="brand/autolink-lockup.png" alt="AutoLink"></div>`);
 let render = () => {}, DUR = 10, boot = async () => {};
 
 /* ---------- Fluid Glass Button shader (the tab pill) ---------- */

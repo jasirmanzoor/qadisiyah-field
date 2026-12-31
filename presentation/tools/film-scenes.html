@@ -53,7 +53,7 @@ function rise(e, t, a, step = .07, d = .9) {
   e.querySelectorAll(".w").forEach((w, i) => { const u = eo((t - a - i * step) / d); w.style.opacity = Math.min(1, u * 1.4).toFixed(3); w.style.transform = `translateY(${((1 - u) * 46).toFixed(1)}px)`; w.style.filter = `blur(${((1 - u) * 9).toFixed(2)}px)`; });
 }
 const fade = (e, t, a, d = .8, dy = 18) => { const u = eo((t - a) / d); e.style.opacity = u.toFixed(3); e.style.transform = `translateY(${((1 - u) * dy).toFixed(1)}px)`; return u; };
-el(`<div class="brand"><img src="brand/autolink-lockup.png" alt="AutoLink AI Tech"></div>`);
+el(`<div class="brand"><img src="brand/autolink-lockup.png" alt="AutoLink"></div>`);
 const D2R = Math.PI / 180, mx = (lng) => (lng + 180) / 360 * 256, my = (lat) => (1 - Math.asinh(Math.tan(lat * D2R)) / Math.PI) / 2 * 256;
 let render = () => {}, DUR = 9, boot = async () => {};
 
@@ -68,7 +68,7 @@ if (S === "founder") {
   const box = el(`<div class="abs" style="left:1040px;top:300px;width:800px"></div>`);
   const kick = el(`<p class="kick" style="margin:0 0 40px">The founder's vision</p>`, box);
   const q = el(`<p class="q">${words("“We are not here to map a market. <em>We are here to move it</em> — for every dealer, every buyer, every lender.”")}</p>`, box);
-  const cred = el(`<div class="cred" style="margin-top:54px"><i></i><div><b>Founder &amp; CEO</b><span>AutoLink AI Tech</span></div></div>`, box);
+  const cred = el(`<div class="cred" style="margin-top:54px"><i></i><div><b>Founder &amp; CEO</b><span>AutoLink</span></div></div>`, box);
   boot = async () => { await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); };
   render = (t) => {
     const n = cards.length, R = 820, spin = -18 - t * 7.5;
